@@ -23,6 +23,20 @@ analytics. This document says how it protects the data, and what it cannot prote
 - 64 MiB with 3 passes is above the OWASP minimum. On the target Mac it takes at most about 0.12
   seconds, estimated from a unit test that runs it five times in 0.58 seconds (Node.js, 2026-12-28).
 
+## Master password
+
+- A new master password needs at least 12 characters and the highest score (4 of 4) of the `zxcvbn-ts`
+  estimator: more than 10 billion guesses. It knows common passwords, keyboard patterns, dates and
+  repetitions. Its word lists are part of the application, so nothing is sent anywhere.
+- **The score is an estimate.** The word lists have mostly English words and leaked passwords. A name or a
+  phrase that people who know you could guess can still score as strong.
+- Vaults made before this check still open with their password, even if it is weak.
+- Changing the password checks the current one, then makes a new salt and a new key. The next save
+  encrypts everything with the new key. Until then the file keeps the old password.
+- **Old copies keep the old password.** This includes backups, exports and synced versions. If somebody
+  has the old password and an old copy, they can read what was in it. Then change those passwords too.
+- The password generator uses `crypto.getRandomValues()` without favoring any character.
+
 ## Malicious files
 
 - Files over 15 MB are refused before they are read.
@@ -92,5 +106,7 @@ For these reasons the application does not claim to be "zero-knowledge".
 ## Checking the dependencies
 
 `npm run check:deps` looks for known vulnerabilities and verifies the registry signatures of the
-installed packages. The application ships three direct dependencies: `react`, `react-dom` and
-`libsodium-wrappers-sumo`.
+installed packages. The application ships five direct dependencies: `react`, `react-dom`,
+`libsodium-wrappers-sumo`, `@zxcvbn-ts/core` and `@zxcvbn-ts/language-common`. The last two also use
+`fastest-levenshtein` and `@zxcvbn-ts/dictionary-compression`. They see a new master password while it is
+typed, so review their updates with the same care.

@@ -116,3 +116,22 @@ test("asks before closing a form with typed text", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(onEditingChange).toHaveBeenLastCalledWith(false);
 });
+
+test("fills in a random password without showing it", () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  click("Add password");
+  click("32");
+  click("Generate");
+  const input = screen.getByLabelText<HTMLInputElement>("Password");
+  expect(input.value).toHaveLength(32);
+  expect(input.type).toBe("password");
+  const first = input.value;
+  click("Generate");
+  expect(input.value).not.toBe(first);
+
+  type("Title", "Mail");
+  const generated = input.value;
+  click("Add");
+  click("Copy password");
+  expect(onCopy).toHaveBeenLastCalledWith(generated, "Password");
+});

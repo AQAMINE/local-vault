@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormDialog } from "../../../components/common/FormDialog";
 import { TextAreaField, TextField } from "../../../components/common/TextField";
 import type { PasswordRecord } from "../../../core/vault/vault.types";
 import type { PasswordInput, PasswordInputErrors } from "../password.types";
 import { validatePasswordInput } from "../password.validation";
+import { PasswordGenerator } from "./PasswordGenerator";
 
 interface Props {
   /** Null when adding a new password. */
@@ -14,6 +15,16 @@ interface Props {
 
 export function PasswordForm({ record, onSubmit, onCancel }: Props) {
   const [errors, setErrors] = useState<PasswordInputErrors>({});
+
+  const passwordInput = useRef<HTMLInputElement>(null);
+
+  function fillPassword(password: string) {
+    const input = passwordInput.current;
+    if (!input) return;
+    input.value = password;
+    // Tells the window that the form has text that could be lost.
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 
   function submit(fields: FormData) {
     const read = (name: keyof PasswordInput) => String(fields.get(name) ?? "");
@@ -64,6 +75,7 @@ export function PasswordForm({ record, onSubmit, onCancel }: Props) {
         error={errors.username}
       />
       <TextField
+        ref={passwordInput}
         name="password"
         label="Password"
         icon="key-round"
@@ -71,6 +83,7 @@ export function PasswordForm({ record, onSubmit, onCancel }: Props) {
         defaultValue={record?.password}
         error={errors.password}
       />
+      <PasswordGenerator onGenerate={fillPassword} />
       <TextAreaField
         name="notes"
         label="Notes"

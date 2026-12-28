@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
   addPassword,
+  button,
   click,
   createVault,
   expectLocked,
   expectState,
   exportVault,
+  fill,
   importVault,
   MASTER,
   unlock,
@@ -131,4 +133,49 @@ test("warns before losing unsaved changes", async ({ page }) => {
   await click(page, "Lock");
   await click(page, "Lock without saving");
   await expectLocked(page);
+});
+
+test("changing the master password", async ({ page }) => {
+  const NEXT = "violet tractor hums at dawn";
+  await createVault(page);
+  await addPassword(page, "Mail");
+  const old = await exportVault(page);
+
+  const change = async (current: string) => {
+    await fill(page, {
+      "Current master password": current,
+      "New master password": NEXT,
+      "Repeat it": NEXT,
+    });
+    await click(page, "Change password");
+  };
+  await click(page, "Settings");
+  await click(page, "Change master password");
+  await change("not the password");
+  await expect(page.getByRole("alert")).toContainText("current master password is wrong");
+  await change(MASTER);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Save to finish changing the master password")).toBeVisible();
+
+  await click(page, "Lock");
+  await expect(page.getByRole("dialog")).toContainText("keeps its old master password");
+  await click(page, "Cancel");
+  const changed = await exportVault(page);
+  await expect(page.getByText("Save to finish changing")).toHaveCount(0);
+
+  await page.reload();
+  await importVault(page, changed);
+  await unlock(page, MASTER);
+  await expect(page.getByRole("alert")).toContainText("Wrong master password");
+  await unlock(page, NEXT);
+  await expect(page.getByRole("listitem", { name: "Mail" })).toBeVisible();
+
+  // The application warns about this: an old copy keeps the old password.
+  await click(page, "Lock");
+  await importVault(page, old);
+  await unlock(page, MASTER);
+  await expect(page.getByRole("listitem", { name: "Mail" })).toBeVisible();
+  await click(page, "Lock");
+  await click(page, "Settings");
+  await expect(button(page, "Change master password")).toHaveCount(0);
 });

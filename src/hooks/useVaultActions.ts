@@ -52,6 +52,16 @@ export function useVaultActions(options: Options) {
     }
   }
 
+  const isPasswordChangePending = () => manager.getSnapshot().isPasswordChangePending;
+
+  /** Added to the questions that would lose a new master password. */
+  const oldPasswordNote = () =>
+    isPasswordChangePending() ? " The file keeps its old master password." : "";
+
+  function notifySaved(text: string, hadNewPassword: boolean) {
+    notify("success", hadNewPassword ? `${text} Use your new master password from now on.` : text);
+  }
+
   const open = (source: File | FileSystemFileHandle) =>
     run(async () => {
       if (manager.getSnapshot().status === "unlocked") {
@@ -61,7 +71,7 @@ export function useVaultActions(options: Options) {
         if (hasUnsavedWork) {
           const isConfirmed = await confirm({
             title: "Open another vault without saving?",
-            text: "This vault has unsaved changes. They will be lost.",
+            text: `This vault has unsaved changes. They will be lost.${oldPasswordNote()}`,
             action: "Open without saving",
           });
           if (!isConfirmed) return;
@@ -80,12 +90,13 @@ export function useVaultActions(options: Options) {
 
   const saveAs = () =>
     run(async () => {
+      const hadNewPassword = isPasswordChangePending();
       if (!(await manager.saveAs(pickWhereToSave))) {
         notify("info", "Not saved, because no file was chosen.");
         return;
       }
       const { fileName } = manager.getSnapshot();
-      notify("success", `Saved to ${fileName}. The Save button keeps using this file.`);
+      notifySaved(`Saved to ${fileName}. The Save button keeps using this file.`, hadNewPassword);
     });
 
   const exportCopy = () =>
@@ -99,15 +110,20 @@ export function useVaultActions(options: Options) {
   const save = () => {
     if (!manager.getSnapshot().canSaveInPlace) return canEditInPlace() ? saveAs() : exportCopy();
     return run(async () => {
+      const hadNewPassword = isPasswordChangePending();
       await manager.save();
-      notify("success", `Saved to ${manager.getSnapshot().fileName}.`);
+      notifySaved(`Saved to ${manager.getSnapshot().fileName}.`, hadNewPassword);
     });
   };
 
   const confirmExport = () =>
     run(async () => {
+      const hadNewPassword = isPasswordChangePending();
       manager.confirmExport();
-      notify("success", "All changes are saved in the downloaded file.");
+      notifySaved(
+        "The downloaded file is now your saved vault.",
+        hadNewPassword && !isPasswordChangePending(),
+      );
     });
 
   function change(edit: (payload: VaultPayload) => VaultPayload): boolean {
@@ -124,7 +140,7 @@ export function useVaultActions(options: Options) {
     if (hasUnsavedWork) {
       const isConfirmed = await confirm({
         title: "Lock without saving?",
-        text: "Your unsaved changes will be lost. Cancel and save first to keep them.",
+        text: `Your unsaved changes will be lost. Cancel and save first to keep them.${oldPasswordNote()}`,
         action: "Lock without saving",
       });
       if (!isConfirmed) return;
@@ -136,7 +152,7 @@ export function useVaultActions(options: Options) {
   async function discardDraft() {
     const isConfirmed = await confirm({
       title: "Delete the unsaved changes?",
-      text: "They were kept, encrypted, when the vault locked. This cannot be undone.",
+      text: `They were kept, encrypted, when the vault locked. This cannot be undone.${oldPasswordNote()}`,
       action: "Delete changes",
     });
     if (!isConfirmed) return;

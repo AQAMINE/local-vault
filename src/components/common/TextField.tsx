@@ -1,4 +1,10 @@
-import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId, useState } from "react";
+import {
+  type InputHTMLAttributes,
+  type Ref,
+  type TextareaHTMLAttributes,
+  useId,
+  useState,
+} from "react";
 import { IconButton } from "./Button";
 import styles from "./Form.module.css";
 import { Icon, type IconName } from "./Icon";
@@ -15,6 +21,7 @@ type InputProps = FieldProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type"> & {
     /** Hides the text and adds a button to show it. */
     isSecret?: boolean;
+    ref?: Ref<HTMLInputElement>;
   };
 
 /** An input with its label, icon, hint and error message. */

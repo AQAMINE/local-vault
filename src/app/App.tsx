@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Toast, useToast } from "../components/common/Toast";
 import { useConfirm } from "../components/common/useConfirm";
 import { type Page, TopBar } from "../components/layout/TopBar";
+import { ChangePasswordDialog } from "../components/vault/ChangePasswordDialog";
 import { CreateVaultDialog } from "../components/vault/CreateVaultDialog";
 import { SettingsDialog } from "../components/vault/SettingsDialog";
 import { StartScreen } from "../components/vault/StartScreen";
@@ -22,7 +23,9 @@ export function App() {
   const { message, notify, dismiss } = useToast();
   const [confirm, confirmDialog, cancelConfirm] = useConfirm();
   const [page, setPage] = useState<Page>("passwords");
-  const [dialog, setDialog] = useState<"create" | "unlock" | "settings" | null>(null);
+  const [dialog, setDialog] = useState<
+    "create" | "unlock" | "change-password" | "settings" | null
+  >(null);
   const [lockNotice, setLockNotice] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -94,9 +97,18 @@ export function App() {
     return error;
   }
 
+  async function changePassword(current: string, next: string) {
+    const error = await actions.attempt(() => manager.changeMasterPassword(current, next));
+    if (error === null) {
+      setDialog(null);
+      notify("success", "Master password changed. Press Save to finish.");
+    }
+    return error;
+  }
+
   /** Closing the window also stops a key derivation that is still running. */
   function closePasswordDialog() {
-    if (manager.getSnapshot().isBusy) manager.lock();
+    manager.cancel();
     setDialog(null);
   }
 
@@ -176,7 +188,15 @@ export function App() {
           fileName={vault.fileName}
           isBusy={vault.isBusy}
           notice={lockNotice}
+          needsNewPassword={vault.isPasswordChangePending}
           onUnlock={unlock}
+          onClose={closePasswordDialog}
+        />
+      )}
+      {dialog === "change-password" && (
+        <ChangePasswordDialog
+          isBusy={vault.isBusy}
+          onChange={changePassword}
           onClose={closePasswordDialog}
         />
       )}
@@ -187,6 +207,7 @@ export function App() {
           onLockMinutes={inactivityLock.setMinutes}
           clearSeconds={clipboard.clearAfterSeconds}
           onClearSeconds={clipboard.setClearAfterSeconds}
+          onChangePassword={isUnlocked ? () => setDialog("change-password") : null}
           onClose={() => setDialog(null)}
         />
       )}

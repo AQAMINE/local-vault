@@ -1,6 +1,7 @@
 import type { ThemeControl } from "../../hooks/useTheme";
 import { LOCK_DELAYS_MINUTES } from "../../hooks/useInactivityLock";
 import { CLEAR_DELAYS_SECONDS } from "../../hooks/useSecretClipboard";
+import { Button } from "../common/Button";
 import { Choice } from "../common/Choice";
 import { Modal } from "../common/Modal";
 import styles from "./VaultDialogs.module.css";
@@ -11,6 +12,8 @@ interface Props {
   onLockMinutes: (minutes: number) => void;
   clearSeconds: number;
   onClearSeconds: (seconds: number) => void;
+  /** Null while the vault is locked. */
+  onChangePassword: (() => void) | null;
   onClose: () => void;
 }
 
@@ -51,6 +54,14 @@ export function SettingsDialog(props: Props) {
             Only a light or dark choice is remembered. The two delays reset when you close the page.
           </p>
         </div>
+        {props.onChangePassword && (
+          <div>
+            <p className={styles.label}>Master password</p>
+            <Button icon="key-round" onClick={props.onChangePassword}>
+              Change master password
+            </Button>
+          </div>
+        )}
       </div>
     </Modal>
   );

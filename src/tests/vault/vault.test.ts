@@ -99,8 +99,8 @@ describe("create, export, import and unlock", () => {
     });
   });
 
-  test("rejects a short master password", async () => {
-    await expect(new VaultManager().create("short")).rejects.toMatchObject({
+  test.each(["short", "password1234"])("rejects the master password %s", async (password) => {
+    await expect(new VaultManager().create(password)).rejects.toMatchObject({
       code: "WEAK_PASSWORD",
     });
   });
