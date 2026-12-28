@@ -8,10 +8,13 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "start": "npm run build && npm run preview",
+    "check:deps": "npm audit && npm audit signatures",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "libsodium-wrappers-sumo": "0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

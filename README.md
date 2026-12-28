@@ -1,0 +1,94 @@
+# Local Vault
+
+A password and credit card manager that runs entirely in your browser. Everything is stored in one
+encrypted `.vault` file that you keep. There is no server, account, tracking or network access.
+
+Read [SECURITY.md](SECURITY.md) for the design, the threat model and the limits, and
+[REPORT.md](REPORT.md) for the test results and the open points.
+
+## Install
+
+You need Node.js 22.22.2 or later in version 22, 24.15 or later in version 24, or 26 and above.
+
+```bash
+npm ci
+npx playwright install chromium   # only for the browser tests
+```
+
+## Use
+
+```bash
+npm start
+```
+
+This builds the application and serves it at <http://127.0.0.1:4173> with all protections on. Only
+your own computer can reach that address. Stop it with Ctrl+C.
+
+1. **Create** a vault with a master password of at least 12 characters. It cannot be recovered.
+2. **Add** passwords and cards. They exist only in memory until you save.
+3. **Save as…** (Chrome, Edge) writes the file you choose, and **Save** updates it later. In other
+   browsers, use **Export a copy**, check your downloads, and click **The file is there**.
+4. **Lock** when you finish. The vault also locks by itself when you are inactive.
+5. To **reopen** it, use **Open and edit in place** (Chrome, Edge) or **Import a vault file**, then
+   enter the master password.
+
+Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
+
+## Develop
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server at <http://127.0.0.1:5173>. It has no content security policy, so use fake data only |
+| `npm run typecheck` | Strict TypeScript check |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run test:e2e` | Production build, then browser tests (Playwright) |
+| `npm run check:deps` | Known vulnerabilities and registry signatures of the packages |
+
+## Build
+
+```bash
+npm run build
+```
+
+The result is in `dist/`, as static files. If you host them on another server, serve them over HTTPS
+from the root of a domain, and send the headers listed in `security-headers.ts`. Web Crypto does not
+work over plain HTTP, except on your own computer.
+
+## Structure
+
+```
+security-headers.ts        Content security policy and HTTP headers
+src/
+  main.tsx                 Starts React
+  app/App.tsx              The screen: open, save, lock
+  core/                    No React in here
+    crypto/
+      crypto.types.ts      Envelope types and safe errors
+      base64.ts            Strict Base64
+      envelope-validator.ts  Checks the file structure and the Argon2id limits
+      argon2.service.ts    Argon2id (libsodium)
+      argon2.worker.ts     Runs it in a background worker
+      argon2.client.ts     Starts and stops the worker
+      key-manager.ts       Master password to a key that cannot be exported
+      encryption.service.ts  AES-256-GCM with authenticated metadata
+    vault/
+      vault.types.ts       Record types and safe errors
+      vault-schema.ts      Checks the decrypted records
+      vault-migration.ts   Upgrades older versions
+      vault-parser.ts      File text to envelope, and payload to bytes
+      vault-file-access.ts   Open, save and download files
+      vault-manager.ts     Create, import, unlock, save, export, lock
+    security/
+      session-manager.ts   Holds the key and the records while unlocked
+      inactivity-lock.ts   Detects inactivity
+      clipboard.ts         Copies secrets and clears them later
+  features/
+    passwords/             Types, validation, service, components
+    credit-cards/          Types, validation, service, components
+  hooks/                   Connect the core to React
+  tests/                   Unit and component tests
+e2e/                       Browser tests on the production build
+```
+
+All changes to records go through `VaultManager.update()`, which checks the whole payload. The features
+never touch encryption.

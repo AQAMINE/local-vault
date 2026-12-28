@@ -1,0 +1,91 @@
+# Security design
+
+Local Vault edits one encrypted file in the browser. It has no server, no account and no
+analytics. This document says how it protects the data, and what it cannot protect.
+
+## Cryptography
+
+| Part | Choice |
+| --- | --- |
+| Key derivation | Argon2id from libsodium (`libsodium-wrappers-sumo` 0.8.4), 64 MiB, 3 passes, parallelism 1 |
+| Salt | 16 random bytes, new for every vault |
+| Encryption | AES-256-GCM from the Web Crypto API, 128-bit tag |
+| Nonce | 12 random bytes, new for every encryption |
+| Random numbers | `crypto.getRandomValues()` and `crypto.randomUUID()` |
+
+- The whole payload is encrypted as one block. The file shows only the format, the version, the
+  Argon2id settings, the salt, the nonce and the approximate size of the content.
+- All that visible data is authenticated (AAD), as a JSON array in a fixed order. Changing any of
+  it makes decryption fail.
+- A wrong password and a damaged file give the same error, because AES-GCM cannot tell them apart.
+- libsodium was audited in 2017 (versions 1.0.12 and 1.0.13). That audit does not list the
+  WebAssembly build, so our tests also compare its output with the reference Argon2 code.
+- 64 MiB with 3 passes is above the OWASP minimum. On the target Mac it takes at most about 0.12
+  seconds, estimated from a unit test that runs it five times in 0.58 seconds (Node.js, 2026-12-28).
+
+## Malicious files
+
+- Files over 15 MB are refused before they are read.
+- The structure, the versions and the Argon2id settings are checked before any key derivation. A
+  file can ask for at most 256 MiB and 10 passes.
+- Unknown fields are refused, both in the file and in the decrypted records.
+- Website addresses become links only if they use `http` or `https`.
+
+## Keys and memory
+
+- The master password goes from the form to a worker that runs Argon2id once and is then stopped.
+  The form is emptied when it is submitted.
+- The raw key bytes are overwritten after the browser has imported them as a key that scripts cannot
+  read back. That key is held in a private field and never reaches React.
+- Locking drops the key and all decrypted records, closes open forms and clears a copied secret.
+- **Memory erasure is not guaranteed.** JavaScript text cannot be overwritten, and the browser
+  decides when to free memory. Traces can stay in memory, swap files or crash reports.
+
+## Automatic lock
+
+The vault locks after 1, 5, 15 or 30 minutes without input (5 by default), also when the computer
+was asleep. Unsaved changes are encrypted with the vault key and stay in memory until you unlock
+again. They are lost if the page is closed or reloaded. Text in a form that is still open is not kept.
+
+## Content security policy
+
+The built application contains a policy that allows only its own script files, and no network
+connections, forms, frames or inline code. `npm start` also sends the headers in
+`security-headers.ts`. If you host the files on another server, configure the same headers there:
+the policy in the page cannot block framing and does not cover the Argon2id worker.
+
+The headers include `'wasm-unsafe-eval'`, because the worker needs it to start WebAssembly. It does
+not allow JavaScript `eval()`, and the policy in the page itself does not include it.
+
+**Use `npm start` for real data.** The development server (`npm run dev`) has no such policy.
+
+## What this cannot protect against
+
+- **A compromised computer:** malware can record the keyboard, the screen or the memory.
+- **Browser extensions:** one with access to the page can read what you see and type. Use a browser
+  profile without extensions for the vault.
+- **Developer tools:** anyone at the unlocked page can read the decrypted records.
+- **A malicious update:** whoever can change the application's files or its dependencies can steal the
+  master password. Use a copy you built yourself, and review updates.
+- **Cross-site scripting (XSS):** the policy and React's escaping make it hard, but code running in
+  the page would have full access while the vault is unlocked.
+- **A weak or forgotten master password:** someone with the file can try passwords offline, and there
+  is no recovery.
+- **An old copy of the file:** the application cannot tell that a valid file is not the newest one.
+
+For these reasons the application does not claim to be "zero-knowledge".
+
+## Browser limits
+
+- Opening and saving in place needs the File System Access API (Chrome, Edge). Other browsers use
+  import and export.
+- The browser asks for permission before the first write to an opened file. There is no automatic
+  saving.
+- A page cannot see whether a download succeeded, so it asks you to confirm.
+- The clipboard can be cleared only while the page has focus. Clipboard history tools may keep a copy.
+
+## Checking the dependencies
+
+`npm run check:deps` looks for known vulnerabilities and verifies the registry signatures of the
+installed packages. The application ships three direct dependencies: `react`, `react-dom` and
+`libsodium-wrappers-sumo`.

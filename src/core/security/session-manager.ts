@@ -1,0 +1,76 @@
+import type { VaultEnvelope, VaultKey } from "../crypto/crypto.types";
+import { decryptEnvelope, encryptPayload } from "../crypto/encryption.service";
+import { decodePayload, encodePayload } from "../vault/vault-parser";
+import { validatePayload } from "../vault/vault-schema";
+import type { VaultPayload } from "../vault/vault.types";
+
+export interface EncryptedRevision {
+  readonly envelope: VaultEnvelope;
+  readonly revision: number;
+}
+
+/**
+ * Holds the key and the decrypted records while a vault is unlocked.
+ * The key is private: nothing outside this class can read it.
+ */
+export class VaultSession {
+  #vaultKey: VaultKey;
+  #payload: VaultPayload;
+  #revision = 0;
+  #savedRevision: number;
+
+  constructor(vaultKey: VaultKey, payload: VaultPayload, isSaved: boolean) {
+    this.#vaultKey = vaultKey;
+    this.#payload = payload;
+    this.#savedRevision = isSaved ? 0 : -1;
+  }
+
+  static async open(
+    vaultKey: VaultKey,
+    envelope: VaultEnvelope,
+    isSaved: boolean,
+  ): Promise<VaultSession> {
+    const bytes = await decryptEnvelope(vaultKey.key, envelope);
+    try {
+      return new VaultSession(vaultKey, decodePayload(bytes), isSaved);
+    } finally {
+      bytes.fill(0);
+    }
+  }
+
+  get payload(): VaultPayload {
+    return this.#payload;
+  }
+
+  get isDirty(): boolean {
+    return this.#revision !== this.#savedRevision;
+  }
+
+  /** Invalid changes throw and leave the current records untouched. */
+  update(change: (payload: VaultPayload) => VaultPayload): void {
+    this.#payload = validatePayload(change(this.#payload));
+    this.#revision++;
+  }
+
+  /** Encrypts everything, then decrypts the result to prove it can be opened again. */
+  async encrypt(): Promise<EncryptedRevision> {
+    const revision = this.#revision;
+    const bytes = encodePayload(this.#payload);
+    try {
+      const envelope = await encryptPayload(this.#vaultKey, bytes);
+      const check = await decryptEnvelope(this.#vaultKey.key, envelope);
+      const isIdentical =
+        check.length === bytes.length && check.every((byte, i) => byte === bytes[i]);
+      check.fill(0);
+      if (!isIdentical) throw new Error("Encryption self-check failed");
+      return { envelope, revision };
+    } finally {
+      bytes.fill(0);
+    }
+  }
+
+  /** Changes made after this revision was encrypted stay unsaved. */
+  markSaved(revision: number): void {
+    this.#savedRevision = revision;
+  }
+}

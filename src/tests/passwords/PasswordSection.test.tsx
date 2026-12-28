@@ -1,0 +1,106 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, expect, test, vi } from "vitest";
+import { createEmptyPayload } from "../../core/vault/vault-schema";
+import type { VaultPayload } from "../../core/vault/vault.types";
+import { PasswordSection } from "../../features/passwords/components/PasswordSection";
+import { addPassword } from "../../features/passwords/services/password.service";
+
+const onCopy = vi.fn();
+const onEditingChange = vi.fn();
+beforeEach(() => vi.clearAllMocks());
+
+const bank = addPassword({
+  title: "Bank",
+  url: "https://bank.example",
+  username: "amina",
+  password: "s3cret!",
+  notes: "",
+})(createEmptyPayload());
+
+function Harness({ initial }: { initial: VaultPayload }) {
+  const [payload, setPayload] = useState(initial);
+  return (
+    <PasswordSection
+      records={payload.passwords}
+      onChange={(change) => {
+        setPayload(change);
+        return true;
+      }}
+      onCopy={onCopy}
+      onEditingChange={onEditingChange}
+    />
+  );
+}
+
+const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+test("adds a password and reports the open form", () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  click("Add password");
+  expect(onEditingChange).toHaveBeenLastCalledWith(true);
+
+  type("Title", "Mail");
+  type("Password", "hidden-value");
+  click("Add");
+  expect(screen.getByRole("listitem", { name: "Mail" })).toBeDefined();
+  expect(onEditingChange).toHaveBeenLastCalledWith(false);
+  expect(document.body.innerHTML).not.toContain("hidden-value");
+});
+
+test("shows errors and keeps the form open", () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  click("Add password");
+  type("Website", "javascript:alert(1)");
+  click("Add");
+  expect(screen.getAllByRole("alert")).toHaveLength(3);
+});
+
+test("shows the password only on request", () => {
+  render(<Harness initial={bank} />);
+  expect(document.body.innerHTML).not.toContain("s3cret!");
+  click("Show password");
+  expect(screen.getByText("s3cret!")).toBeDefined();
+  click("Hide password");
+  expect(screen.queryByText("s3cret!")).toBeNull();
+});
+
+test("copies only when asked", () => {
+  render(<Harness initial={bank} />);
+  expect(onCopy).not.toHaveBeenCalled();
+  click("Copy username");
+  click("Copy password");
+  expect(onCopy.mock.calls).toEqual([
+    ["amina", "Username"],
+    ["s3cret!", "Password"],
+  ]);
+});
+
+test("edits, marks as favorite and deletes after confirmation", () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<Harness initial={bank} />);
+  click("Edit");
+  type("Title", "New bank");
+  click("Apply changes");
+  const item = within(screen.getByRole("listitem", { name: "New bank" }));
+
+  fireEvent.click(item.getByRole("button", { name: "☆ Favorite" }));
+  expect(item.getByRole("button", { name: "★ Favorite" })).toBeDefined();
+
+  click("Delete");
+  expect(screen.queryAllByRole("listitem")).toHaveLength(1);
+  confirm.mockReturnValue(true);
+  click("Delete");
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  confirm.mockRestore();
+});
+
+test("never turns a dangerous address or text into HTML", () => {
+  const [record] = bank.passwords;
+  const evil = { ...record!, title: "<img src=x>", url: "javascript:alert(1)", notes: "<b>x</b>" };
+  render(<Harness initial={{ ...bank, passwords: [evil] }} />);
+  expect(screen.queryByRole("link")).toBeNull();
+  expect(document.querySelector("img, b")).toBeNull();
+});

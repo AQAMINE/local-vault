@@ -1,0 +1,73 @@
+# Implementation report
+
+Date: 2026-12-28. Scope: phases 1 to 7 of the specification. The modern interface comes later.
+
+## Result
+
+The application is functionally complete. All automated tests pass and the production build works.
+No critical security issue is known. This is based on our own review and tests, not on an independent
+audit. Three points still need a check by hand (see "Open points").
+
+## Test results
+
+Run on the target Mac:
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | No errors |
+| `npm test` | 161 passed, 12 files |
+| `npm run build` | Works |
+| `npm run test:e2e` | 13 passed, in Playwright's Chromium |
+| `npm audit` | 0 vulnerabilities |
+| `npm audit signatures` | 96 of 96 packages have verified signatures |
+
+A clean installation (`npm ci`) from the same lock file was also tested on Linux: the 161 unit tests
+and the build pass.
+
+## Definition of done
+
+| Requirement | Shown by |
+| --- | --- |
+| Create, import and unlock vault files | `vault.test.ts`, `e2e/workflow.spec.ts` |
+| Both categories in one vault | `e2e/workflow.spec.ts` |
+| All password and card operations | `password.service.test.ts`, `PasswordSection.test.tsx`, `card.service.test.ts`, `CardSection.test.tsx` |
+| Data is encrypted before export or save | `vault.test.ts`, `e2e/workflow.spec.ts` |
+| Wrong passwords fail | `crypto.test.ts`, `vault.test.ts`, `e2e/workflow.spec.ts` |
+| Tampered files are rejected | `crypto.test.ts`, `malicious-files.test.ts` |
+| Changes survive a reload and a new import | `e2e/workflow.spec.ts` |
+| Locking clears the application state | `vault.test.ts`, `draft.test.ts`, `e2e/passwords.spec.ts`, `e2e/security.spec.ts` |
+| Nothing in browser storage or the console | `e2e/security.spec.ts`, `source-rules.test.ts` |
+| Malicious files cannot exhaust the computer | `malicious-files.test.ts`, `crypto.test.ts` |
+| Unsaved changes are not silently lost | `vault.test.ts`, `draft.test.ts`, `e2e/vault.spec.ts` |
+
+The Argon2id output is compared with values from the reference C implementation. Unit tests run the
+real Argon2id code without the worker, because Vitest has no workers. The browser tests cover the worker.
+
+## Open points
+
+1. **"Save as" with the real macOS file window.** Automated tests cannot use that window, so they use
+   real file handles from the browser's private storage. Try once: save, change, save again, lock, reopen.
+2. **Argon2id timing in the browser on the Mac.** The estimate is 0.12 to 0.13 seconds, from unit
+   tests in Node.js. A measurement in Chrome is still missing.
+3. **Firefox and Safari.** Import and export use standard features, but were tested only in Chromium.
+
+## Differences from the suggested structure
+
+- `base64.ts` and `envelope-validator.ts` are separate, so each check exists in one place.
+- Argon2id runs in a worker (`argon2.worker.ts`, `argon2.client.ts`), so the page stays responsive and
+  the worker's copy of the master password can be released.
+- `vault-validator.ts` became `envelope-validator.ts` for the file and `vault-schema.ts` for the content.
+- There is no `secure-cleanup.ts`. Each function overwrites the bytes it created, and locking drops the
+  session object. A separate file would suggest a guarantee that JavaScript cannot give.
+- There is no `routes/` folder, because the application has one screen.
+
+## Known limitations
+
+- JavaScript cannot guarantee that secrets are erased from memory.
+- Text in a form that is open when the automatic lock starts is lost.
+- Unsaved changes are lost if the page is closed, reloaded or crashes.
+- The clipboard can be cleared only while the page has focus.
+- The master password of an existing vault cannot be changed yet.
+- A vault can hold about 10 MB of data and 10,000 records of each kind.
+
+[SECURITY.md](SECURITY.md) has the complete list, with the threat model.
