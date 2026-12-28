@@ -17,7 +17,7 @@ Run on the target Mac:
 | `npm run typecheck` | No errors |
 | `npm test` | 161 passed, 12 files |
 | `npm run build` | Works |
-| `npm run test:e2e` | 13 passed, in Playwright's Chromium |
+| `npm run test:e2e` | 13 passed, in Playwright's Chromium (15 since the Save button change below) |
 | `npm audit` | 0 vulnerabilities |
 | `npm audit signatures` | 96 of 96 packages have verified signatures |
 
@@ -45,11 +45,16 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 
 ## Open points
 
-1. **"Save as" with the real macOS file window.** Automated tests cannot use that window, so they use
+1. **Saving with the real macOS file window.** Automated tests cannot use that window, so they use
    real file handles from the browser's private storage. Try once: save, change, save again, lock, reopen.
 2. **Argon2id timing in the browser on the Mac.** The estimate is 0.12 to 0.13 seconds, from unit
    tests in Node.js. A measurement in Chrome is still missing.
 3. **Firefox and Safari.** Import and export use standard features, but were tested only in Chromium.
+
+## Changes after the first report
+
+- The Save button is always visible. It asks for a file only if none is open for writing yet. The 15
+  browser tests that include this change passed on Linux and still have to be run on the Mac.
 
 ## Differences from the suggested structure
 

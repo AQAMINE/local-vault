@@ -89,16 +89,10 @@ export function App() {
       if (handle) await manager.importFile(handle);
     });
 
-  const save = () =>
-    run(async () => {
-      await manager.save();
-      return "Saved.";
-    });
-
   const saveAs = () =>
     run(async () => {
       if (!(await manager.saveAs(pickWhereToSave))) return "Not saved.";
-      return "Saved.";
+      return `Saved. The Save button will keep using ${manager.getSnapshot().fileName}.`;
     });
 
   const exportCopy = () =>
@@ -106,6 +100,17 @@ export function App() {
       const { fileText, fileName } = await manager.exportFile();
       downloadFile(fileText, fileName);
     });
+
+  /** Asks where to save only if no file is open for writing yet. */
+  function save() {
+    if (vault.canSaveInPlace) {
+      return run(async () => {
+        await manager.save();
+        return "Saved.";
+      });
+    }
+    return canEditInPlace() ? saveAs() : exportCopy();
+  }
 
   function confirmExport() {
     manager.confirmExport();
@@ -202,6 +207,12 @@ export function App() {
               }}
             />
           </label>
+          {canEditInPlace() && (
+            <p>
+              Importing opens a copy, so the first Save asks where to write. Open and edit in place
+              saves straight to the same file.
+            </p>
+          )}
 
           <form onSubmit={create}>
             <h2>Create a new vault</h2>
@@ -228,12 +239,10 @@ export function App() {
       {vault.payload && (
         <>
           <fieldset disabled={vault.isBusy || isEditing}>
+            <button type="button" onClick={save}>
+              Save
+            </button>{" "}
             {vault.canSaveInPlace && (
-              <button type="button" onClick={save}>
-                Save
-              </button>
-            )}{" "}
-            {canEditInPlace() && (
               <button type="button" onClick={saveAs}>
                 Save as…
               </button>

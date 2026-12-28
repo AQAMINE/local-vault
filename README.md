@@ -26,11 +26,12 @@ your own computer can reach that address. Stop it with Ctrl+C.
 
 1. **Create** a vault with a master password of at least 12 characters. It cannot be recovered.
 2. **Add** passwords and cards. They exist only in memory until you save.
-3. **Save as…** (Chrome, Edge) writes the file you choose, and **Save** updates it later. In other
-   browsers, use **Export a copy**, check your downloads, and click **The file is there**.
+3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
+   browsers, it downloads the file: check your downloads, then click **The file is there**.
 4. **Lock** when you finish. The vault also locks by itself when you are inactive.
-5. To **reopen** it, use **Open and edit in place** (Chrome, Edge) or **Import a vault file**, then
-   enter the master password.
+5. To **reopen** it, use **Open and edit in place** (Chrome, Edge), then enter the master password.
+   **Import a vault file** works in every browser, but opens a copy, so the first Save asks again
+   where to write.
 
 Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
 
