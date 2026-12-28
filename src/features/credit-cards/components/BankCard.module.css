@@ -1,0 +1,96 @@
+.card {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 85.6 / 53.98;
+  border-radius: 20px;
+  background: #1c2a4a;
+  color: #ffffff;
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 24%),
+    inset 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.expired .art {
+  filter: grayscale(0.85) brightness(0.8);
+}
+
+.top {
+  position: absolute;
+  top: 6.5cqw;
+  right: 6cqw;
+  left: 6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-size: max(17px, 6.4cqw);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 45%);
+}
+
+.chip {
+  position: absolute;
+  top: 21cqw;
+  left: 6cqw;
+  width: 11.5cqw;
+}
+
+.badge {
+  position: absolute;
+  top: 22.5cqw;
+  right: 6cqw;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #fbe7e8;
+  color: #8f1f2a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.plate {
+  position: absolute;
+  right: 4cqw;
+  bottom: 4cqw;
+  left: 4cqw;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6cqw 12px;
+  padding: 2.8cqw 4cqw;
+  border-radius: 14px;
+  background: rgb(246 248 245 / 86%);
+  color: #14201a;
+}
+
+.number {
+  grid-column: 1 / -1;
+  font-family: inherit;
+  font-size: min(6cqw, 25px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.holder {
+  overflow: hidden;
+  font-size: max(14px, 3.8cqw);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expiry {
+  font-size: max(14px, 3.8cqw);
+  font-variant-numeric: tabular-nums;
+}

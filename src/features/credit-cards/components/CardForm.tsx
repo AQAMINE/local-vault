@@ -1,4 +1,7 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
+import { FormDialog } from "../../../components/common/FormDialog";
+import formStyles from "../../../components/common/Form.module.css";
+import { TextAreaField, TextField } from "../../../components/common/TextField";
 import type { CreditCardRecord } from "../../../core/vault/vault.types";
 import type { CardDetails, CardInput, CardInputErrors } from "../card.types";
 import { parseCardInput } from "../card.validation";
@@ -11,14 +14,10 @@ interface Props {
   onCancel: () => void;
 }
 
-/** The browser holds the typed values, so they never enter React state. */
 export function CardForm({ record, onSubmit, onCancel }: Props) {
   const [errors, setErrors] = useState<CardInputErrors>({});
-  const [isVisible, setIsVisible] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+  function submit(fields: FormData) {
     const read = (name: keyof CardInput) => String(fields.get(name) ?? "");
     const result = parseCardInput({
       holderName: read("holderName"),
@@ -35,91 +34,57 @@ export function CardForm({ record, onSubmit, onCancel }: Props) {
     }
   }
 
-  const errorFor = (field: keyof CardInput) =>
-    errors[field] && (
-      <span role="alert" id={`card-${field}-error`}>
-        {" "}
-        {errors[field]}
-      </span>
-    );
-  const describe = (field: keyof CardInput) =>
-    errors[field] ? { "aria-invalid": true, "aria-describedby": `card-${field}-error` } : {};
-
   return (
-    <form onSubmit={submit} autoComplete="off" noValidate aria-label="Card details">
-      <h3>{record ? "Edit card" : "Add card"}</h3>
-      <p>Never write the security code (CVV) or the PIN anywhere in the vault.</p>
-      <p>
-        <label>
-          Name on card{" "}
-          <input
-            name="holderName"
-            autoComplete="off"
-            defaultValue={record?.holderName}
-            {...describe("holderName")}
-          />
-        </label>
-        {errorFor("holderName")}
-      </p>
-      <p>
-        <label>
-          Card number{" "}
-          <input
-            name="cardNumber"
-            type={isVisible ? "text" : "password"}
-            inputMode="numeric"
-            autoComplete="off"
-            defaultValue={record ? formatCardNumber(record.cardNumber) : ""}
-            {...describe("cardNumber")}
-          />
-        </label>{" "}
-        <button type="button" onClick={() => setIsVisible(!isVisible)}>
-          {isVisible ? "Hide" : "Show"}
-        </button>
-        {errorFor("cardNumber")}
-      </p>
-      <p>
-        <label>
-          Expiry month{" "}
-          <input
-            name="expiryMonth"
-            inputMode="numeric"
-            size={2}
-            autoComplete="off"
-            defaultValue={record?.expiryMonth}
-            {...describe("expiryMonth")}
-          />
-        </label>
-        {errorFor("expiryMonth")}{" "}
-        <label>
-          Expiry year{" "}
-          <input
-            name="expiryYear"
-            inputMode="numeric"
-            size={4}
-            autoComplete="off"
-            defaultValue={record?.expiryYear}
-            {...describe("expiryYear")}
-          />
-        </label>
-        {errorFor("expiryYear")}
-      </p>
-      <p>
-        <label>
-          Notes{" "}
-          <textarea
-            name="notes"
-            spellCheck={false}
-            defaultValue={record?.notes}
-            {...describe("notes")}
-          />
-        </label>
-        {errorFor("notes")}
-      </p>
-      <button type="submit">{record ? "Apply changes" : "Add"}</button>{" "}
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
-    </form>
+    <FormDialog
+      title={record ? "Edit card" : "Add card"}
+      icon="credit-card"
+      description="Never write the security code (CVV) or the PIN anywhere in the vault."
+      submitLabel={record ? "Apply changes" : "Add"}
+      protectsTyping
+      onSubmit={submit}
+      onClose={onCancel}
+    >
+      <TextField
+        name="cardNumber"
+        label="Card number"
+        icon="credit-card"
+        inputMode="numeric"
+        isSecret
+        data-autofocus
+        defaultValue={record ? formatCardNumber(record.cardNumber) : ""}
+        error={errors.cardNumber}
+      />
+      <TextField
+        name="holderName"
+        label="Name on card"
+        icon="user-round"
+        defaultValue={record?.holderName}
+        error={errors.holderName}
+      />
+      <div className={formStyles.row}>
+        <TextField
+          name="expiryMonth"
+          label="Expiry month"
+          inputMode="numeric"
+          placeholder="MM"
+          defaultValue={record?.expiryMonth}
+          error={errors.expiryMonth}
+        />
+        <TextField
+          name="expiryYear"
+          label="Expiry year"
+          inputMode="numeric"
+          placeholder="YYYY"
+          defaultValue={record?.expiryYear}
+          error={errors.expiryYear}
+        />
+      </div>
+      <TextAreaField
+        name="notes"
+        label="Notes"
+        defaultValue={record?.notes}
+        error={errors.notes}
+      />
+    </FormDialog>
   );
 }

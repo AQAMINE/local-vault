@@ -1,6 +1,6 @@
 # Implementation report
 
-Date: 2026-12-28. Scope: phases 1 to 7 of the specification. The modern interface comes later.
+Date: 2026-12-28. Scope: phases 1 to 7 of the specification, and the modern interface.
 
 ## Result
 
@@ -10,14 +10,14 @@ audit. Three points still need a check by hand (see "Open points").
 
 ## Test results
 
-Run on the target Mac:
+Run on the target Mac before the modern interface was added:
 
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | No errors |
 | `npm test` | 161 passed, 12 files |
 | `npm run build` | Works |
-| `npm run test:e2e` | 13 passed, in Playwright's Chromium (15 since the Save button change below) |
+| `npm run test:e2e` | 13 passed, in Playwright's Chromium |
 | `npm audit` | 0 vulnerabilities |
 | `npm audit signatures` | 96 of 96 packages have verified signatures |
 
@@ -36,7 +36,7 @@ and the build pass.
 | Tampered files are rejected | `crypto.test.ts`, `malicious-files.test.ts` |
 | Changes survive a reload and a new import | `e2e/workflow.spec.ts` |
 | Locking clears the application state | `vault.test.ts`, `draft.test.ts`, `e2e/passwords.spec.ts`, `e2e/security.spec.ts` |
-| Nothing in browser storage or the console | `e2e/security.spec.ts`, `source-rules.test.ts` |
+| Nothing about the vault in browser storage or the console | `e2e/security.spec.ts`, `e2e/app.spec.ts`, `source-rules.test.ts` |
 | Malicious files cannot exhaust the computer | `malicious-files.test.ts`, `crypto.test.ts` |
 | Unsaved changes are not silently lost | `vault.test.ts`, `draft.test.ts`, `e2e/vault.spec.ts` |
 
@@ -53,8 +53,12 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 
 ## Changes after the first report
 
-- The Save button is always visible. It asks for a file only if none is open for writing yet. The 15
-  browser tests that include this change passed on Linux and still have to be run on the Mac.
+- The Save button is always visible. It asks for a file only if none is open for writing yet.
+- Modern interface: light and dark themes, a tab each for passwords and cards, a toolbar for the file,
+  windows for the master password and forms, and messages for every result. The encryption and the
+  file format did not change. With it, 171 unit tests and 18 browser tests pass on the target Mac.
+- The theme is the only setting kept in browser storage. See SECURITY.md.
+- Only one form can be open at a time now, so the browser test with two open forms was removed.
 
 ## Differences from the suggested structure
 

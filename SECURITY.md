@@ -41,6 +41,11 @@ analytics. This document says how it protects the data, and what it cannot prote
 - **Memory erasure is not guaranteed.** JavaScript text cannot be overwritten, and the browser
   decides when to free memory. Traces can stay in memory, swap files or crash reports.
 
+## What the browser stores
+
+Only one setting, and only after you choose a theme yourself: `local-vault-theme`, with the value `light`
+or `dark`. Choosing Auto removes it. Nothing about the vault is ever put in browser storage.
+
 ## Automatic lock
 
 The vault locks after 1, 5, 15 or 30 minutes without input (5 by default), also when the computer
@@ -49,7 +54,7 @@ again. They are lost if the page is closed or reloaded. Text in a form that is s
 
 ## Content security policy
 
-The built application contains a policy that allows only its own script files, and no network
+The built application contains a policy that allows only its own scripts, styles, images and font, and no network
 connections, forms, frames or inline code. `npm start` also sends the headers in
 `security-headers.ts`. If you host the files on another server, configure the same headers there:
 the policy in the page cannot block framing and does not cover the Argon2id worker.

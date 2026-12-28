@@ -1,0 +1,58 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 14px 16px 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(520px 200px at 100% 0%, var(--glow-lavender), transparent 72%), var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.name {
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.dirty {
+  color: var(--lavender);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .buttons {
+    width: 100%;
+  }
+
+  .buttons > button {
+    flex: 1 1 40%;
+  }
+}

@@ -1,0 +1,18 @@
+.page {
+  width: min(1160px, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+.content {
+  display: grid;
+  gap: 28px;
+  padding-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 0 14px 96px;
+  }
+}

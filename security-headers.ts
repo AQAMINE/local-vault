@@ -4,6 +4,7 @@ const COMMON_POLICY = [
   "default-src 'none'",
   "style-src 'self'",
   "img-src 'self'",
+  "font-src 'self'",
   "worker-src 'self'",
   "connect-src 'none'",
   "form-action 'none'",

@@ -1,0 +1,61 @@
+.region {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-dialog);
+  font-size: 15px;
+  pointer-events: auto;
+  animation: slide 0.25s ease-out;
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.success {
+  border-color: var(--accent-line);
+}
+
+.success > svg {
+  color: var(--accent);
+}
+
+.info > svg,
+.warning > svg {
+  color: var(--lavender);
+}
+
+.error {
+  border-color: var(--danger-line);
+}
+
+.error > svg {
+  color: var(--danger);
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

@@ -1,0 +1,133 @@
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Every color of the application is defined here, once for each theme. */
+:root {
+  color-scheme: light;
+  --bg: #f1f3f0;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f3;
+  --line: #dde2dc;
+  --line-strong: #bfc8be;
+  --ink: #10140f;
+  --ink-muted: #576057;
+  --accent: #0b6b43;
+  --accent-soft: #dff3e8;
+  --accent-line: #8cc9aa;
+  --lavender: #5648ad;
+  --lavender-soft: #ebe8fa;
+  --danger: #b02f3a;
+  --danger-soft: #fbe7e8;
+  --danger-line: #e5a9ae;
+  --glow-green: rgb(47 170 113 / 16%);
+  --glow-lavender: rgb(116 99 214 / 13%);
+  --shadow: 0 1px 2px rgb(16 20 15 / 5%), 0 8px 28px rgb(16 20 15 / 6%);
+  --shadow-dialog: 0 24px 80px rgb(16 20 15 / 26%);
+  --backdrop: rgb(28 34 29 / 42%);
+  --radius: 18px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070807;
+  --surface: #131413;
+  --surface-raised: #191a19;
+  --surface-sunken: #0d0e0d;
+  --line: #2b2d2b;
+  --line-strong: #484c48;
+  --ink: #f4f6f4;
+  --ink-muted: #a0a6a0;
+  --accent: #8fe3b5;
+  --accent-soft: #16291f;
+  --accent-line: #4f8f6e;
+  --lavender: #bcb5ef;
+  --lavender-soft: #221f35;
+  --danger: #f0a0a5;
+  --danger-soft: #2e1a1c;
+  --danger-line: #7a4347;
+  --glow-green: rgb(87 176 128 / 24%);
+  --glow-lavender: rgb(124 112 196 / 22%);
+  --shadow: none;
+  --shadow-dialog: 0 24px 90px rgb(0 0 0 / 70%);
+  --backdrop: rgb(0 0 0 / 66%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

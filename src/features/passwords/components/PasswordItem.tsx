@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { IconButton } from "../../../components/common/Button";
 import type { PasswordRecord } from "../../../core/vault/vault.types";
 import { normalizeUrl } from "../password.validation";
+import styles from "./PasswordSection.module.css";
 
 interface Props {
   record: PasswordRecord;
@@ -16,46 +18,61 @@ export function PasswordItem({ record, onCopy, onToggleFavorite, onEdit, onDelet
   const link = record.url && normalizeUrl(record.url);
 
   return (
-    <li aria-label={record.title}>
-      <strong>{record.title}</strong>{" "}
-      <button type="button" aria-pressed={record.favorite} onClick={onToggleFavorite}>
-        {record.favorite ? "★ Favorite" : "☆ Favorite"}
-      </button>
-      <div>
-        Website:{" "}
-        {link ? (
-          <a href={link} target="_blank" rel="noopener noreferrer">
-            {record.url}
-          </a>
-        ) : (
-          record.url || "none"
-        )}
+    <li className={styles.item} aria-label={record.title}>
+      <span className={styles.avatar} aria-hidden="true">
+        {[...record.title][0]?.toUpperCase()}
+      </span>
+      <div className={styles.names}>
+        <h2 className={styles.name}>{record.title}</h2>
+        <p className={styles.details}>
+          {record.username && <span>{record.username}</span>}
+          {link ? (
+            <a href={link} target="_blank" rel="noopener noreferrer">
+              {new URL(link).host}
+            </a>
+          ) : (
+            record.url && <span>{record.url}</span>
+          )}
+        </p>
       </div>
-      <div>
-        Username: {record.username || "none"}{" "}
-        {record.username && (
-          <button type="button" onClick={() => onCopy(record.username, "Username")}>
-            Copy username
-          </button>
-        )}
-      </div>
-      <div>
+      <div className={styles.secret}>
         {/* The mask has a fixed length, so it does not reveal the real one. */}
-        Password: <code>{isVisible ? record.password : "••••••••"}</code>{" "}
-        <button type="button" onClick={() => setIsVisible(!isVisible)}>
-          {isVisible ? "Hide password" : "Show password"}
-        </button>{" "}
-        <button type="button" onClick={() => onCopy(record.password, "Password")}>
-          Copy password
-        </button>
+        <code className={styles.password}>{isVisible ? record.password : "••••••••"}</code>
+        <IconButton
+          icon={isVisible ? "eye-off" : "eye"}
+          label={isVisible ? "Hide password" : "Show password"}
+          onClick={() => setIsVisible(!isVisible)}
+        />
+        <IconButton
+          icon="copy"
+          label="Copy password"
+          onClick={() => onCopy(record.password, "Password")}
+        />
       </div>
-      {record.notes && <pre>{record.notes}</pre>}
-      <button type="button" onClick={onEdit}>
-        Edit
-      </button>{" "}
-      <button type="button" onClick={onDelete}>
-        Delete
-      </button>
+      <div className={styles.actions}>
+        <IconButton
+          icon="star"
+          label="Favorite"
+          isFilled={record.favorite}
+          aria-pressed={record.favorite}
+          onClick={onToggleFavorite}
+        />
+        {record.username && (
+          <IconButton
+            icon="user-round"
+            label="Copy username"
+            onClick={() => onCopy(record.username, "Username")}
+          />
+        )}
+        <IconButton icon="pencil" label="Edit" onClick={onEdit} />
+        <IconButton icon="trash-2" label="Delete" tone="danger" onClick={onDelete} />
+      </div>
+      {record.notes && (
+        <details className={styles.notes}>
+          <summary>Notes</summary>
+          <p>{record.notes}</p>
+        </details>
+      )}
     </li>
   );
 }

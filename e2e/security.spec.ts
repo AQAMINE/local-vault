@@ -1,18 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
+import {
+  addPassword,
+  click,
+  createVault,
+  expectState,
+  MASTER,
+  unlock,
+} from "./helpers";
 
-const MASTER = "a long master password";
 const SECRET = "very-secret-value";
 
 async function createVaultWithPassword(page: Page) {
-  await page.goto("/");
-  await page.getByLabel("New master password").fill(MASTER);
-  await page.getByLabel("Repeat it").fill(MASTER);
-  await page.getByRole("button", { name: "Create vault" }).click();
-  await page.getByRole("button", { name: "Add password" }).click();
-  await page.getByLabel("Title").fill("Mail");
-  await page.getByLabel("Password", { exact: true }).fill(SECRET);
-  await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await createVault(page);
+  await addPassword(page, "Mail", SECRET);
 }
 
 test("the browser blocks injected code and every network request", async ({ page }) => {
@@ -55,8 +55,7 @@ test("normal use stores nothing, logs nothing and breaks no policy", async ({ pa
   const messages: string[] = [];
   const otherRequests: string[] = [];
   page.on("console", (message) => {
-    // The application has no icon yet, and the browser asks for one by itself.
-    if (!message.location().url.endsWith("/favicon.ico")) messages.push(message.text());
+    messages.push(message.text());
   });
   page.on("pageerror", (error) => messages.push(error.message));
   page.on("request", (request) => {
@@ -96,18 +95,21 @@ test("normal use stores nothing, logs nothing and breaks no policy", async ({ pa
 test("locks after inactivity and keeps unsaved changes", async ({ page }) => {
   await page.clock.install();
   await createVaultWithPassword(page);
-  await page.getByRole("button", { name: "Show password" }).click();
+  await click(page, "Show password");
   await page.clock.fastForward("04:50");
   await expect(page.getByText(SECRET)).toBeVisible();
-  await page.clock.fastForward("00:15");
+  // A question that is still open must not decide anything after the lock.
+  await click(page, "Lock");
+  await page.clock.fastForward("05:05");
 
-  await expect(page.getByRole("alert")).toHaveText("Locked after inactivity.");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCount(1);
+  await expect(dialog).toContainText("Locked after inactivity.");
   expect(await page.content()).not.toContain(SECRET);
-  await expect(page.getByRole("button", { name: "Create vault" })).toHaveCount(0);
+  await expect(page.getByText("Create new vault")).toHaveCount(0);
 
-  await page.getByLabel("Master password", { exact: true }).fill(MASTER);
-  await page.getByRole("button", { name: "Unlock" }).click();
-  await expect(page.getByRole("status")).toHaveText("Unlocked. You have unsaved changes.");
+  await unlock(page, MASTER);
+  await expectState(page, "Unsaved changes");
   await expect(page.getByRole("listitem")).toHaveCount(1);
   await expect(page.getByText(SECRET)).toHaveCount(0);
 });

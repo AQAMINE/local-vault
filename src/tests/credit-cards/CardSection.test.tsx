@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { createEmptyPayload } from "../../core/vault/vault-schema";
@@ -8,6 +8,7 @@ import { addCard } from "../../features/credit-cards/services/card.service";
 
 const onCopy = vi.fn();
 const onEditingChange = vi.fn();
+const onNotify = vi.fn();
 beforeEach(() => vi.clearAllMocks());
 
 const oneCard = addCard({
@@ -28,6 +29,7 @@ function Harness({ initial }: { initial: VaultPayload }) {
         return true;
       }}
       onCopy={onCopy}
+      onNotify={onNotify}
       onEditingChange={onEditingChange}
     />
   );
@@ -58,7 +60,7 @@ test("masks the number until asked, and marks an expired card", () => {
   render(<Harness initial={oneCard} />);
   expect(screen.getByText("•••• •••• •••• 1111")).toBeDefined();
   expect(document.body.innerHTML).not.toMatch(/4111 ?1111/);
-  expect(screen.getByText(/\(expired\)/)).toBeDefined();
+  expect(screen.getByText("Expired")).toBeDefined();
   click("Show card number");
   expect(screen.getByText("4111 1111 1111 1111")).toBeDefined();
   click("Hide card number");
@@ -72,8 +74,7 @@ test("copies the plain digits only when asked", () => {
   expect(onCopy.mock.calls).toEqual([["4111111111111111", "Card number"]]);
 });
 
-test("edits, and deletes after confirmation", () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+test("edits, and deletes after confirmation", async () => {
   render(<Harness initial={oneCard} />);
   click("Edit");
   type("Name on card", "Amina B");
@@ -81,15 +82,26 @@ test("edits, and deletes after confirmation", () => {
   expect(screen.getByRole("listitem", { name: "Amina B, ending in 1111" })).toBeDefined();
 
   click("Delete");
+  click("Cancel");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.queryAllByRole("listitem")).toHaveLength(1);
-  confirm.mockReturnValue(true);
   click("Delete");
-  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-  confirm.mockRestore();
+  click("Delete card");
+  await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(0));
 });
 
 test("has no field for a CVV or PIN", () => {
   render(<Harness initial={createEmptyPayload()} />);
   click("Add card");
   expect(screen.queryByLabelText(/cvv|pin|security code/i)).toBeNull();
+});
+
+test("asks before closing a form with typed text", async () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Add card" }));
+  fireEvent.input(screen.getByLabelText("Notes"), { target: { value: "x" } });
+  click("Cancel");
+  fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(onEditingChange).toHaveBeenLastCalledWith(false);
 });

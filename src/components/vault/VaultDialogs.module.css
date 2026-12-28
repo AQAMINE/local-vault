@@ -1,0 +1,50 @@
+.group {
+  display: grid;
+  gap: 16px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.done {
+  color: var(--accent);
+}
+
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.agree input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.settings {
+  display: grid;
+  gap: 26px;
+  margin-top: 24px;
+}
+
+.hint {
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}

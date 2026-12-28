@@ -4,7 +4,8 @@ import { App } from "../app/App";
 
 test("starts locked", () => {
   render(<App />);
-  expect(screen.getByRole("status").textContent).toBe("Locked. No vault is open.");
+  expect(screen.getByRole("button", { name: "Create new vault" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Lock" })).toBeNull();
 });
 
 test("Web Crypto is available", () => {

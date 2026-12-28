@@ -24,14 +24,19 @@ npm start
 This builds the application and serves it at <http://127.0.0.1:4173> with all protections on. Only
 your own computer can reach that address. Stop it with Ctrl+C.
 
-1. **Create** a vault with a master password of at least 12 characters. It cannot be recovered.
-2. **Add** passwords and cards. They exist only in memory until you save.
+1. **Create new vault** asks for a master password of at least 12 characters. You cannot change or
+   recover it later.
+2. **Add** passwords and cards, each on their own tab. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
 4. **Lock** when you finish. The vault also locks by itself when you are inactive.
-5. To **reopen** it, use **Open and edit in place** (Chrome, Edge), then enter the master password.
-   **Import a vault file** works in every browser, but opens a copy, so the first Save asks again
-   where to write.
+5. To **reopen** it, use **Open vault**, then enter the master password. In Chrome and Edge, Save then
+   writes to the same file. **Import a copy** leaves the original file untouched, so the first Save
+   asks where to write.
+
+The colors are light from 07:00 to 19:00 and dark otherwise, by your computer's clock. The sun or moon
+button and **Settings** let you choose one yourself. Settings also has the two delays: for the
+automatic lock, and for clearing copied secrets.
 
 Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
 
@@ -61,7 +66,12 @@ work over plain HTTP, except on your own computer.
 security-headers.ts        Content security policy and HTTP headers
 src/
   main.tsx                 Starts React
-  app/App.tsx              The screen: open, save, lock
+  app/App.tsx              Puts the screens and windows together
+  styles/global.css        Every color, for both themes, and the base styles
+  components/
+    common/                Shared building blocks: buttons, fields, windows, messages, icons
+    layout/                Top bar with the tabs
+    vault/                 Start screen, toolbar, and the create, unlock and settings windows
   core/                    No React in here
     crypto/
       crypto.types.ts      Envelope types and safe errors
@@ -83,6 +93,8 @@ src/
       session-manager.ts   Holds the key and the records while unlocked
       inactivity-lock.ts   Detects inactivity
       clipboard.ts         Copies secrets and clears them later
+    preferences/
+      theme.ts             Light or dark, by the time or by choice
   features/
     passwords/             Types, validation, service, components
     credit-cards/          Types, validation, service, components
@@ -90,6 +102,9 @@ src/
   tests/                   Unit and component tests
 e2e/                       Browser tests on the production build
 ```
+
+Each component has its styles in a `.module.css` file next to it. Styles made while the application runs
+(such as styled-components) are blocked by the content security policy.
 
 All changes to records go through `VaultManager.update()`, which checks the whole payload. The features
 never touch encryption.

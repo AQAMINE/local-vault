@@ -1,0 +1,112 @@
+.form {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.fields {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+}
+
+.control:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow-green);
+}
+
+.control:has([aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
+.control:has(button) {
+  padding-right: 4px;
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.input:focus-visible {
+  outline: 0;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.8;
+}
+
+textarea.input {
+  min-height: 88px;
+  padding: 12px 0;
+  resize: vertical;
+}
+
+.hint,
+.error {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+dialog > .actions {
+  margin-top: 24px;
+}
+
+@media (max-width: 420px) {
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

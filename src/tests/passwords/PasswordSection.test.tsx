@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { createEmptyPayload } from "../../core/vault/vault-schema";
@@ -8,6 +8,7 @@ import { addPassword } from "../../features/passwords/services/password.service"
 
 const onCopy = vi.fn();
 const onEditingChange = vi.fn();
+const onNotify = vi.fn();
 beforeEach(() => vi.clearAllMocks());
 
 const bank = addPassword({
@@ -28,6 +29,7 @@ function Harness({ initial }: { initial: VaultPayload }) {
         return true;
       }}
       onCopy={onCopy}
+      onNotify={onNotify}
       onEditingChange={onEditingChange}
     />
   );
@@ -78,23 +80,23 @@ test("copies only when asked", () => {
   ]);
 });
 
-test("edits, marks as favorite and deletes after confirmation", () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+test("edits, marks as favorite and deletes after confirmation", async () => {
   render(<Harness initial={bank} />);
   click("Edit");
   type("Title", "New bank");
   click("Apply changes");
   const item = within(screen.getByRole("listitem", { name: "New bank" }));
 
-  fireEvent.click(item.getByRole("button", { name: "☆ Favorite" }));
-  expect(item.getByRole("button", { name: "★ Favorite" })).toBeDefined();
+  fireEvent.click(item.getByRole("button", { name: "Favorite", pressed: false }));
+  expect(item.getByRole("button", { name: "Favorite", pressed: true })).toBeDefined();
 
   click("Delete");
+  click("Cancel");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.queryAllByRole("listitem")).toHaveLength(1);
-  confirm.mockReturnValue(true);
   click("Delete");
-  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-  confirm.mockRestore();
+  click("Delete password");
+  await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(0));
 });
 
 test("never turns a dangerous address or text into HTML", () => {
@@ -103,4 +105,14 @@ test("never turns a dangerous address or text into HTML", () => {
   render(<Harness initial={{ ...bank, passwords: [evil] }} />);
   expect(screen.queryByRole("link")).toBeNull();
   expect(document.querySelector("img, b")).toBeNull();
+});
+
+test("asks before closing a form with typed text", async () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Add password" }));
+  fireEvent.input(screen.getByLabelText("Notes"), { target: { value: "x" } });
+  click("Cancel");
+  fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(onEditingChange).toHaveBeenLastCalledWith(false);
 });

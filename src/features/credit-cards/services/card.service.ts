@@ -40,6 +40,26 @@ export const maskCardNumber = (cardNumber: string) => `•••• ••••
 export const formatCardNumber = (cardNumber: string) =>
   cardNumber.replace(/\d{4}(?=\d)/g, "$& ");
 
+/** The network, from the first digits of the number. */
+export function cardBrand(cardNumber: string): string {
+  if (/^4/.test(cardNumber)) return "Visa";
+  if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(cardNumber)) return "Mastercard";
+  if (/^3[47]/.test(cardNumber)) return "American Express";
+  if (/^(6011|64[4-9]|65)/.test(cardNumber)) return "Discover";
+  return "Card";
+}
+
+/** Always gives the same card the same drawing, without storing anything. */
+export function cardArt(id: string, count: number): number {
+  return Number.parseInt(id.slice(0, 8), 16) % count;
+}
+
+export const formatExpiry = ({
+  expiryMonth,
+  expiryYear,
+}: Pick<CreditCardRecord, "expiryMonth" | "expiryYear">) =>
+  `${String(expiryMonth).padStart(2, "0")}/${expiryYear}`;
+
 /** A card is valid until the end of its expiry month. */
 export function isExpired(
   { expiryMonth, expiryYear }: Pick<CreditCardRecord, "expiryMonth" | "expiryYear">,

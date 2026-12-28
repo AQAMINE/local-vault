@@ -1,0 +1,48 @@
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  font-size: 15px;
+}
+
+.body {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+.success {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.success > svg {
+  color: var(--accent);
+}
+
+.info,
+.warning {
+  background: var(--lavender-soft);
+}
+
+.info > svg,
+.warning > svg {
+  color: var(--lavender);
+}
+
+.error {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.error > svg {
+  color: var(--danger);
+}
