@@ -2,6 +2,7 @@ import { canEditInPlace } from "../../core/vault/vault-file-access";
 import type { VaultSnapshot } from "../../core/vault/vault-manager";
 import { BankCard } from "../../features/credit-cards/components/BankCard";
 import type { VaultActions } from "../../hooks/useVaultActions";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { Button } from "../common/Button";
 import { Icon } from "../common/Icon";
 import { OpenFileButton } from "./OpenFileButton";
@@ -15,17 +16,15 @@ interface Props {
 }
 
 export function StartScreen({ vault, actions, onUnlock, onCreate }: Props) {
+  const t = useTexts();
   const isLocked = vault.status === "locked";
   const openVariant = isLocked ? "plain" : "primary";
 
   return (
     <section className={styles.start}>
       <div className={styles.intro}>
-        <h1 className={styles.title}>Your passwords and cards, in one file you keep.</h1>
-        <p className={styles.text}>
-          The file is encrypted on this computer with your master password. Nothing is sent
-          anywhere.
-        </p>
+        <h1 className={styles.title}>{t.start.title}</h1>
+        <p className={styles.text}>{t.start.text}</p>
 
         {isLocked && (
           <div className={styles.locked}>
@@ -33,15 +32,15 @@ export function StartScreen({ vault, actions, onUnlock, onCreate }: Props) {
               <Icon name="lock" size={20} />
             </span>
             <div className={styles.file}>
-              <h2 className={styles.name}>{vault.fileName}</h2>
+              <h2 className={styles.name}>
+                <bdi>{vault.fileName}</bdi>
+              </h2>
               <p className={styles.state}>
-                {vault.hasDraft
-                  ? "Locked. Your unsaved changes are kept, encrypted, until you close this page."
-                  : "Locked"}
+                {vault.hasDraft ? t.start.lockedWithDraft : t.start.locked}
               </p>
             </div>
             <Button variant="primary" icon="lock-open" disabled={vault.isBusy} onClick={onUnlock}>
-              Unlock
+              {t.start.unlock}
             </Button>
           </div>
         )}
@@ -49,7 +48,7 @@ export function StartScreen({ vault, actions, onUnlock, onCreate }: Props) {
         <div className={styles.buttons}>
           {vault.hasDraft ? (
             <Button icon="trash-2" onClick={actions.discardDraft}>
-              Discard unsaved changes
+              {t.start.discardDraft}
             </Button>
           ) : (
             <>
@@ -61,38 +60,40 @@ export function StartScreen({ vault, actions, onUnlock, onCreate }: Props) {
                     disabled={vault.isBusy}
                     onClick={actions.pickAndOpen}
                   >
-                    Open vault
+                    {t.start.open}
                   </Button>
                   <Button icon="plus" disabled={vault.isBusy} onClick={onCreate}>
-                    Create new vault
+                    {t.start.create}
                   </Button>
-                  <OpenFileButton icon="file-up" disabled={vault.isBusy} onFile={actions.open}>
-                    Import a copy
+                  <OpenFileButton
+                    icon="file-up"
+                    label={t.start.vaultFile}
+                    disabled={vault.isBusy}
+                    onFile={actions.open}
+                  >
+                    {t.start.importCopy}
                   </OpenFileButton>
                 </>
               ) : (
                 <>
                   <OpenFileButton
                     icon="folder-open"
+                    label={t.start.vaultFile}
                     variant={openVariant}
                     disabled={vault.isBusy}
                     onFile={actions.open}
                   >
-                    Open vault
+                    {t.start.open}
                   </OpenFileButton>
                   <Button icon="plus" disabled={vault.isBusy} onClick={onCreate}>
-                    Create new vault
+                    {t.start.create}
                   </Button>
                 </>
               )}
             </>
           )}
         </div>
-        {canEditInPlace() && !vault.hasDraft && (
-          <p className={styles.hint}>
-            Open vault saves back to the same file. Import a copy leaves the original untouched.
-          </p>
-        )}
+        {canEditInPlace() && !vault.hasDraft && <p className={styles.hint}>{t.start.hint}</p>}
       </div>
 
       <div className={styles.cards} aria-hidden="true">
@@ -101,7 +102,7 @@ export function StartScreen({ vault, actions, onUnlock, onCreate }: Props) {
             <BankCard
               brand="Local Vault"
               number="•••• •••• •••• ••••"
-              holderName="Your name"
+              holderName={t.start.sampleName}
               expiry="MM/YYYY"
               art={art}
             />

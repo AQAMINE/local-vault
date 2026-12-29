@@ -1,6 +1,6 @@
 # Local Vault
 
-A password and credit card manager that runs entirely in your browser. Everything is stored in one
+A manager for passwords, credit cards and secret notes that runs entirely in your browser. Everything is stored in one
 encrypted `.vault` file that you keep. There is no server, account, tracking or network access.
 
 Read [SECURITY.md](SECURITY.md) for the design, the threat model and the limits, and
@@ -26,7 +26,7 @@ your own computer can reach that address. Stop it with Ctrl+C.
 
 1. **Create new vault** asks for a master password of at least 12 characters and refuses one that is
    easy to guess. It cannot be recovered.
-2. **Add** passwords and cards, each on their own tab, or **Import** your passwords from a browser. **Generate** makes a random
+2. **Add** passwords, cards and notes, each on their own tab, or **Import** your passwords from a browser. **Generate** makes a random
    password, and **Choose icon** gives an entry a logo or a symbol. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
@@ -36,8 +36,9 @@ your own computer can reach that address. Stop it with Ctrl+C.
    asks where to write.
 
 The colors are light from 07:00 to 19:00 and dark otherwise, by your computer's clock. The sun or moon
-button and **Settings** let you choose one yourself. Settings also has the two delays: for the
-automatic lock, and for clearing copied secrets.
+button and **Settings** let you choose one yourself. Settings also has the language (English, French or
+Arabic; the first time, it follows your browser) and the two delays: for the automatic lock, and for
+clearing copied secrets.
 
 To change the master password, open **Settings** while the vault is unlocked, then save. Older copies of
 the file still open with the old password, so make a new backup and delete them.
@@ -52,10 +53,27 @@ something changed since. **Export a copy** makes one: keep it on another device,
 already in the vault. That file is not encrypted: save the vault, then delete the file and empty the
 trash of your computer.
 
+### Notes and tags
+
+- **Notes** are for other secrets: a Wi-Fi code, a licence key or an ID number. The text is hidden until you
+  show it. Search looks at the title and the tags, not at the secret text.
+- **Tags**, such as Work, Family or Bank, sort passwords, cards and notes. An entry can have up to 10. The
+  buttons above a list show only the entries with one tag.
+
+### Keyboard shortcuts
+
+| Action | Mac | Windows and Linux |
+| --- | --- | --- |
+| Search | ⌘ K | Ctrl + K |
+| Save | ⌘ S | Ctrl + S |
+| Lock | ⌥ L | Alt + L |
+
+They work while the vault is unlocked and no window of the application is open.
+
 ### Health, trash and old passwords
 
 - **Health** lists passwords that are weak, used more than once, or not changed for a year.
-- **Trash** keeps deleted passwords and cards for 30 days. You can restore them, or delete them forever.
+- **Trash** keeps deleted passwords, cards and notes for 30 days. You can restore them, or delete them forever.
 - Each password keeps its last 10 old values, under **Old passwords**.
 
 ## Develop
@@ -115,13 +133,17 @@ src/
       password-strength.ts   Refuses master passwords that are easy to guess
       clipboard.ts         Copies secrets and clears them later
     preferences/
+      stored-choice.ts     The only code that uses browser storage
       theme.ts             Light or dark, by the time or by choice
   features/
     passwords/             Types, validation, service, components, icons
     credit-cards/          Types, validation, service, components
     import/                Reads password files from browsers
     health/                Weak, reused and old passwords
-    trash/                 Deleted passwords and cards
+    notes/                 Types, service, components
+    tags/                  Tags and the filter above the lists
+    trash/                 Deleted passwords, cards and notes
+  i18n/                    English, French and Arabic texts
   hooks/                   Connect the core to React
   tests/                   Unit and component tests
 e2e/                       Browser tests on the production build

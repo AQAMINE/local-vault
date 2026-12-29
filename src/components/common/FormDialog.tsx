@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { Button } from "./Button";
 import styles from "./Form.module.css";
 import type { IconName } from "./Icon";
@@ -28,6 +29,7 @@ interface Props {
 /** The browser holds the typed values, so they never enter React state. */
 export function FormDialog(props: Props) {
   const { isBusy = false, protectsTyping = false, clearsOnSubmit = false } = props;
+  const t = useTexts();
   const hasTyped = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const [confirm, confirmDialog] = useConfirm();
@@ -49,9 +51,9 @@ export function FormDialog(props: Props) {
       !protectsTyping ||
       !hasTyped.current ||
       (await confirm({
-        title: "Discard what you typed?",
-        text: "Your changes in this form have not been added to the vault.",
-        action: "Discard",
+        title: t.common.discardTitle,
+        text: t.common.discardText,
+        action: t.common.discard,
       }));
     if (canClose) props.onClose();
   }
@@ -78,14 +80,14 @@ export function FormDialog(props: Props) {
             {props.children}
           </fieldset>
           <div className={styles.actions}>
-            <Button onClick={() => void close()}>Cancel</Button>
+            <Button onClick={() => void close()}>{t.common.cancel}</Button>
             <Button
               type="submit"
               variant="primary"
               disabled={isBusy}
               icon={isBusy ? "loader-circle" : (props.submitIcon ?? "circle-check")}
             >
-              {isBusy ? "Working…" : props.submitLabel}
+              {isBusy ? t.common.working : props.submitLabel}
             </Button>
           </div>
         </form>

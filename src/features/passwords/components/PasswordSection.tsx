@@ -1,43 +1,45 @@
 import { useState } from "react";
 import { Button } from "../../../components/common/Button";
-import { Choice } from "../../../components/common/Choice";
 import { EmptyState } from "../../../components/common/EmptyState";
 import { Icon } from "../../../components/common/Icon";
 import { SearchField } from "../../../components/common/SearchField";
 import { deleteRecord } from "../../../core/vault/vault-trash";
+import type { PasswordRecord } from "../../../core/vault/vault.types";
+import { useTexts } from "../../../i18n/LanguageProvider";
 import { ImportDialog } from "../../import/components/ImportDialog";
+import type { SectionProps } from "../../section.types";
+import { TagFilter } from "../../tags/components/TagFilter";
+import { type ListFilter, usableFilter } from "../../tags/tags";
 import { findPasswords, restoreOldPassword, toggleFavorite } from "../services/password.service";
 import { PasswordItem } from "./PasswordItem";
 import styles from "./PasswordSection.module.css";
-import { type PasswordEditorProps, usePasswordEditor } from "./usePasswordEditor";
+import { usePasswordEditor } from "./usePasswordEditor";
 
-interface Props extends PasswordEditorProps {
-  onCopy: (text: string, label: string) => void;
-}
-
-export function PasswordSection(props: Props) {
+export function PasswordSection(props: SectionProps<PasswordRecord>) {
   const { records, onChange, onCopy, onNotify } = props;
+  const t = useTexts();
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "favorites">("all");
+  const [chosenFilter, setFilter] = useState<ListFilter>("all");
   const [isImporting, setIsImporting] = useState(false);
   const [edit, form] = usePasswordEditor(props);
 
-  const found = findPasswords(records, query, filter === "favorites");
+  const filter = usableFilter(chosenFilter, records);
+  const found = findPasswords(records, query, filter);
 
   function remove(id: string) {
-    if (onChange(deleteRecord(id))) onNotify("success", "Password moved to the trash.");
+    if (onChange(deleteRecord(id))) onNotify("success", t.passwords.trashed);
   }
 
   return (
-    <section aria-label="Passwords" className={styles.section}>
+    <section aria-label={t.passwords.title} className={styles.section}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Passwords</h1>
+        <h1 className={styles.title}>{t.passwords.title}</h1>
         <div className={styles.buttons}>
           <Button icon="file-up" onClick={() => setIsImporting(true)}>
-            Import
+            {t.passwords.import}
           </Button>
           <Button variant="primary" icon="plus" onClick={() => edit("new")}>
-            Add password
+            {t.passwords.add}
           </Button>
         </div>
       </header>
@@ -45,21 +47,13 @@ export function PasswordSection(props: Props) {
       {records.length === 0 ? (
         <EmptyState
           icon="key-round"
-          title="No passwords yet"
-          text="Add your first password, or import the ones that your browser has. They stay hidden until you choose to show or copy them."
+          title={t.passwords.emptyTitle}
+          text={t.passwords.emptyText}
         />
       ) : (
         <>
-          <SearchField label="Search passwords" value={query} onChange={setQuery} />
-          <Choice
-            label="Show"
-            options={[
-              { value: "all", label: "All" },
-              { value: "favorites", label: "Favorites", icon: "star" },
-            ]}
-            value={filter}
-            onChange={setFilter}
-          />
+          <SearchField label={t.passwords.search} value={query} onChange={setQuery} hasShortcut />
+          <TagFilter records={records} value={filter} onChange={setFilter} hasFavorites />
           {found.length > 0 ? (
             <ul className={styles.list}>
               {found.map((record) => (
@@ -72,7 +66,7 @@ export function PasswordSection(props: Props) {
                   onDelete={() => remove(record.id)}
                   onRestore={(old) => {
                     if (onChange(restoreOldPassword(record.id, old))) {
-                      onNotify("success", "The old password is in use again. Save to keep it.");
+                      onNotify("success", t.passwords.usedAgain);
                     }
                   }}
                 />
@@ -80,7 +74,7 @@ export function PasswordSection(props: Props) {
             </ul>
           ) : (
             <p className={styles.nothing}>
-              <Icon name="search" /> No password matches.
+              <Icon name="search" /> {t.passwords.noMatch}
             </p>
           )}
         </>

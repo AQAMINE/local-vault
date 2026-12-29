@@ -31,11 +31,13 @@ function hostOf(url: string): string {
   return url ? new URL(url).hostname.replace(/^www\./, "") : "";
 }
 
-/** Returns a message for the user if the file cannot be used. Changes nothing. */
+export type ImportProblem = "notPasswordFile" | "tooMany";
+
+/** Returns a code if the file cannot be used. Changes nothing. */
 export function readPasswordCsv(
   text: string,
   existing: readonly PasswordRecord[],
-): ImportPreview | string {
+): ImportPreview | ImportProblem {
   const [header, ...rows] = parseCsv(text) ?? [];
   const names = header?.map((name) => name.trim().toLowerCase()) ?? [];
   const find = (candidates: readonly string[]) =>
@@ -48,7 +50,7 @@ export function readPasswordCsv(
     notes: find(COLUMNS.notes),
   };
   if (columns.password < 0 || columns.username < 0 || columns.url < 0) {
-    return "This is not a password file from Chrome, Edge, Firefox or Safari.";
+    return "notPasswordFile";
   }
 
   const known = new Set(existing.map(fingerprint));
@@ -67,6 +69,7 @@ export function readPasswordCsv(
       username,
       password: read(columns.password),
       notes: read(columns.notes),
+      tags: [],
     };
     if (Object.keys(validatePasswordInput(input)).length > 0) skipped++;
     else if (known.has(fingerprint(input))) duplicates++;
@@ -76,7 +79,7 @@ export function readPasswordCsv(
     }
   }
   if (existing.length + inputs.length > MAX_RECORDS) {
-    return `A vault can hold ${MAX_RECORDS} passwords. This file has too many.`;
+    return "tooMany";
   }
   return { inputs, duplicates, skipped };
 }

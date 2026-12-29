@@ -81,6 +81,13 @@
   color: var(--danger);
 }
 
+@media (max-width: 420px) {
+  .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 @media (pointer: coarse) {
   .iconButton {
     width: 44px;

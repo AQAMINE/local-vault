@@ -45,6 +45,7 @@ describe("password file", () => {
       username: "amine",
       password: 'p,a"ss',
       notes: "my note",
+      tags: [],
     });
     expect(inputs.map(({ title, icon, url }) => [title, icon, url]).slice(1)).toEqual([
       ["example.com", "", "https://www.example.com/"],
@@ -74,12 +75,12 @@ describe("password file", () => {
 
   test.each(["", "hello", "date,amount\n1,2", 'name,url,username,password\n"a'])(
     "refuses another file: %j",
-    (text) => expect(readPasswordCsv(text, [])).toMatch(/not a password file/),
+    (text) => expect(readPasswordCsv(text, [])).toBe("notPasswordFile"),
   );
 
   test("refuses more passwords than a vault can hold", () => {
     const rows = Array.from({ length: 10_001 }, (_, i) => `t,https://a.example/,u${i},x`);
-    expect(readPasswordCsv(`name,url,username,password\n${rows.join("\n")}`, [])).toMatch(/too many/);
+    expect(readPasswordCsv(`name,url,username,password\n${rows.join("\n")}`, [])).toBe("tooMany");
   });
 });
 

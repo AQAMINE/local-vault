@@ -57,8 +57,8 @@ analytics. This document says how it protects the data, and what it cannot prote
 
 ## What the browser stores
 
-Only one setting, and only after you choose a theme yourself: `local-vault-theme`, with the value `light`
-or `dark`. Choosing Auto removes it. Nothing about the vault is ever put in browser storage.
+Only two settings, and only after you choose them yourself: `local-vault-theme` (`light` or `dark`) and
+`local-vault-language` (`en`, `fr` or `ar`). Choosing the Auto theme removes the first. Nothing about the vault is ever put in browser storage.
 
 ## Imported password files
 
@@ -80,6 +80,19 @@ application cannot check that the copy still exists.
 
 The logos and symbols are part of the application. Nothing is downloaded, so no website learns which
 services you use. At an import, the icon is chosen from the address, on your computer. The choice is encrypted with the rest of the entry.
+
+## Notes
+
+The text of a secure note is hidden until you show it. Search does not look at it, because a match would
+reveal part of it. The titles and the tags are visible while the vault is unlocked, so do not put a
+secret there. Everything is encrypted in the file.
+
+## Features of the browser itself
+
+- **Translation:** the page asks the browser not to translate it, because a translation service could
+  receive the text on the screen. Do not start a translation by hand. Use the language setting.
+- **Password manager:** the browser may offer to save the master password. Refuse, because it would then
+  be stored outside this application.
 
 ## Automatic lock
 
@@ -121,8 +134,10 @@ For these reasons the application does not claim to be "zero-knowledge".
   import and export.
 - The browser asks for permission before the first write to an opened file. There is no automatic
   saving.
+- The application refuses a change that would make the vault larger than the 10 MB it can save.
 - A page cannot see whether a download succeeded, so it asks you to confirm.
-- The clipboard can be cleared only while the page has focus. Clipboard history tools may keep a copy.
+- The clipboard can be cleared only while the page has focus. Firefox and Safari also ask for a click or a
+  key press in the page. A message tells you when clearing waits for that. Clipboard history tools may keep a copy.
 
 ## Checking the dependencies
 

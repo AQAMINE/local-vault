@@ -42,12 +42,12 @@ export function parseCardInput(
   const expiryYear = parseYear(input.expiryYear);
 
   const errors: CardInputErrors = {};
-  if (holderName === "") errors.holderName = "Enter the name on the card.";
-  if (holderName.length > MAX_FIELD_CHARS) errors.holderName = "This is too long.";
-  if (cardNumber === null) errors.cardNumber = "This card number is not valid.";
-  if (expiryMonth === null) errors.expiryMonth = "Enter a month from 1 to 12.";
-  if (expiryYear === null) errors.expiryYear = "Enter a year, such as 2030.";
-  if (input.notes.length > MAX_NOTES_CHARS) errors.notes = "This is too long.";
+  if (holderName === "") errors.holderName = "holderMissing";
+  if (holderName.length > MAX_FIELD_CHARS) errors.holderName = "tooLong";
+  if (cardNumber === null) errors.cardNumber = "cardNumberInvalid";
+  if (expiryMonth === null) errors.expiryMonth = "monthInvalid";
+  if (expiryYear === null) errors.expiryYear = "yearInvalid";
+  if (input.notes.length > MAX_NOTES_CHARS) errors.notes = "tooLong";
 
   if (
     cardNumber === null ||
@@ -57,5 +57,14 @@ export function parseCardInput(
   ) {
     return { errors };
   }
-  return { details: { holderName, cardNumber, expiryMonth, expiryYear, notes: input.notes } };
+  return {
+    details: {
+      holderName,
+      cardNumber,
+      expiryMonth,
+      expiryYear,
+      notes: input.notes,
+      tags: input.tags,
+    },
+  };
 }

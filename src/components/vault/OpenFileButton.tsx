@@ -8,7 +8,7 @@ interface Props {
   disabled?: boolean;
   /** The file type, for example ".vault". */
   accept?: string;
-  label?: string;
+  label: string;
   onFile: (file: File) => void;
   children: ReactNode;
 }
@@ -31,7 +31,7 @@ export function OpenFileButton(props: Props) {
         ref={input}
         type="file"
         accept={props.accept ?? ".vault"}
-        aria-label={props.label ?? "Vault file"}
+        aria-label={props.label}
         hidden
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];

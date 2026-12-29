@@ -40,17 +40,20 @@ function applyMove(move: Move, id: string): Change {
   return (payload) => {
     const passwords = move({ kept: payload.passwords, deleted: payload.deletedPasswords }, id);
     const cards = move({ kept: payload.creditCards, deleted: payload.deletedCards }, id);
+    const notes = move({ kept: payload.secureNotes, deleted: payload.deletedNotes }, id);
     return {
       ...payload,
       passwords: passwords.kept,
       deletedPasswords: passwords.deleted,
       creditCards: cards.kept,
       deletedCards: cards.deleted,
+      secureNotes: notes.kept,
+      deletedNotes: notes.deleted,
     };
   };
 }
 
-/** Works for passwords and cards, because their ids are random and never shared. */
+/** Works for every kind of record, because their ids are random and never shared. */
 export const deleteRecord = (id: string): Change => applyMove(moveToTrash, id);
 
 export const restoreRecord = (id: string): Change => applyMove(moveBack, id);
@@ -60,6 +63,7 @@ function keepDeleted(isKept: (deleted: Deleted<{ readonly id: string }>) => bool
     ...payload,
     deletedPasswords: payload.deletedPasswords.filter(isKept),
     deletedCards: payload.deletedCards.filter(isKept),
+    deletedNotes: payload.deletedNotes.filter(isKept),
   });
 }
 

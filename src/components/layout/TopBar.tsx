@@ -1,10 +1,12 @@
 import type { ThemeControl } from "../../hooks/useTheme";
+import { useTexts } from "../../i18n/LanguageProvider";
+import { SHORTCUTS } from "../../hooks/useShortcuts";
 import { Button, IconButton } from "../common/Button";
 import { classes } from "../common/classes";
 import { Icon, type IconName } from "../common/Icon";
 import styles from "./TopBar.module.css";
 
-export type Page = "passwords" | "cards" | "health" | "trash";
+export type Page = "passwords" | "cards" | "notes" | "health" | "trash";
 
 interface Tab {
   page: Page;
@@ -25,6 +27,7 @@ interface Props {
 }
 
 export function TopBar({ tabs, page, onPage, theme, onSettings, onLock }: Props) {
+  const t = useTexts();
   const otherTheme = theme.theme === "dark" ? "light" : "dark";
   return (
     <header className={styles.bar}>
@@ -32,10 +35,10 @@ export function TopBar({ tabs, page, onPage, theme, onSettings, onLock }: Props)
         <span className={styles.logo}>
           <Icon name="shield-check" size={20} />
         </span>
-        Local Vault
+        <bdi>Local Vault</bdi>
       </div>
       {tabs.length > 0 && (
-        <nav className={styles.tabs} aria-label="Vault">
+        <nav className={styles.tabs} aria-label={t.nav.vault}>
           {tabs.map((tab) => (
             <button
               key={tab.page}
@@ -54,13 +57,18 @@ export function TopBar({ tabs, page, onPage, theme, onSettings, onLock }: Props)
       <div className={styles.actions}>
         <IconButton
           icon={otherTheme === "light" ? "sun" : "moon"}
-          label={`Switch to ${otherTheme} mode`}
+          label={otherTheme === "light" ? t.nav.lightMode : t.nav.darkMode}
           onClick={() => theme.choose(otherTheme)}
         />
-        <IconButton icon="settings" label="Settings" onClick={onSettings} />
+        <IconButton icon="settings" label={t.nav.settings} onClick={onSettings} />
         {onLock && (
-          <Button icon="lock" onClick={onLock}>
-            Lock
+          <Button
+            icon="lock"
+            aria-keyshortcuts={SHORTCUTS.lock.aria}
+            title={SHORTCUTS.lock.label}
+            onClick={onLock}
+          >
+            <span className={styles.lockText}>{t.nav.lock}</span>
           </Button>
         )}
       </div>

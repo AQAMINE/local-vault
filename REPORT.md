@@ -1,12 +1,12 @@
 # Implementation report
 
-Date: 2026-12-28. Scope: phases 1 to 7 of the specification, and the modern interface.
+Date: 2026-12-29. Scope: phases 1 to 7 of the specification, and the features added after it.
 
 ## Result
 
 The application is functionally complete. All automated tests pass and the production build works.
 No critical security issue is known. This is based on our own review and tests, not on an independent
-audit. Three points still need a check by hand (see "Open points").
+audit. Four points still need a check by hand (see "Open points").
 
 ## Test results
 
@@ -49,7 +49,8 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
    real file handles from the browser's private storage. Try once: save, change, save again, lock, reopen.
 2. **Argon2id timing in the browser on the Mac.** The estimate is 0.12 to 0.13 seconds, from unit
    tests in Node.js. A measurement in Chrome is still missing.
-3. **Firefox and Safari.** Import and export use standard features, but were tested only in Chromium.
+3. **Safari on macOS.** Safari's engine was tested on Linux (see the second review), not Safari itself.
+4. **French and Arabic texts.** They still need to be read by someone who speaks the languages.
 
 ## Changes after the first report
 
@@ -72,6 +73,29 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   After the next save, an older copy of the application refuses the file. Deleting no longer asks first,
   because the trash can undo it. 247 unit tests and 23 browser tests pass on Linux. They still have to be
   run on the Mac. The import was tested with files we wrote in each browser's layout, not with a real export.
+
+- Secure notes, tags, French and Arabic, and keyboard shortcuts. The content of a vault is now at version 4.
+  `change-password.test.ts` opens real files of versions 1 to 3. After the next save, an older copy of
+  the application refuses the file. No package was added. 272 unit tests and 27 browser tests pass on
+  Linux. They still have to be run on the Mac.
+
+## Second security review (2026-12-29)
+
+We read all the code again and fixed three problems:
+
+1. **Copied secrets stayed in the clipboard in Firefox and Safari's engine.** They refuse to clear it
+   without a click. The application now clears it at the next click or key press, and says so.
+2. **The browser could offer to translate the page,** which can send the text on the screen to a
+   translation service. The page now asks the browser not to.
+3. **A vault over the size limit could not be saved,** and that also stopped the automatic lock. The
+   change that would make it too large is now refused.
+
+`npm audit` reports 0 known vulnerabilities. This is still our own review, not an independent audit.
+
+The production build was also driven through the whole workflow in Firefox 162 and WebKitGTK 2.52.6
+(Safari's engine) on Linux: create, copy, export, lock, reopen, import, change the master password,
+notes, tags, Arabic, shortcuts and clearing the clipboard. There were no errors and no violations of the
+content security policy. That script is not part of the project: `npm run test:e2e` uses Chromium only.
 
 ## Differences from the suggested structure
 

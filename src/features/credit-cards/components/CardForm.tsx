@@ -3,28 +3,35 @@ import { FormDialog } from "../../../components/common/FormDialog";
 import formStyles from "../../../components/common/Form.module.css";
 import { TextAreaField, TextField } from "../../../components/common/TextField";
 import type { CreditCardRecord } from "../../../core/vault/vault.types";
-import type { CardDetails, CardInput, CardInputErrors } from "../card.types";
+import { useTexts } from "../../../i18n/LanguageProvider";
+import { TagsField, TYPED_TAG } from "../../tags/components/TagsField";
+import { addTags } from "../../tags/tags";
+import type { CardDetails, CardInputErrors } from "../card.types";
 import { parseCardInput } from "../card.validation";
 import { formatCardNumber } from "../services/card.service";
 
 interface Props {
   /** Null when adding a new card. */
   record: CreditCardRecord | null;
+  knownTags: readonly string[];
   onSubmit: (details: CardDetails) => void;
   onCancel: () => void;
 }
 
-export function CardForm({ record, onSubmit, onCancel }: Props) {
+export function CardForm({ record, knownTags, onSubmit, onCancel }: Props) {
+  const t = useTexts();
   const [errors, setErrors] = useState<CardInputErrors>({});
+  const [tags, setTags] = useState<readonly string[]>(record?.tags ?? []);
 
   function submit(fields: FormData) {
-    const read = (name: keyof CardInput) => String(fields.get(name) ?? "");
+    const read = (name: string) => String(fields.get(name) ?? "");
     const result = parseCardInput({
       holderName: read("holderName"),
       cardNumber: read("cardNumber"),
       expiryMonth: read("expiryMonth"),
       expiryYear: read("expiryYear"),
       notes: read("notes"),
+      tags: addTags(tags, read(TYPED_TAG), knownTags),
     });
     if ("errors" in result) {
       setErrors(result.errors);
@@ -36,17 +43,17 @@ export function CardForm({ record, onSubmit, onCancel }: Props) {
 
   return (
     <FormDialog
-      title={record ? "Edit card" : "Add card"}
+      title={record ? t.cards.edit : t.cards.add}
       icon="credit-card"
-      description="Never write the security code (CVV) or the PIN anywhere in the vault."
-      submitLabel={record ? "Apply changes" : "Add"}
+      description={t.cards.warning}
+      submitLabel={record ? t.common.apply : t.common.add}
       protectsTyping
       onSubmit={submit}
       onClose={onCancel}
     >
       <TextField
         name="cardNumber"
-        label="Card number"
+        label={t.cards.number}
         icon="credit-card"
         inputMode="numeric"
         isSecret
@@ -56,7 +63,7 @@ export function CardForm({ record, onSubmit, onCancel }: Props) {
       />
       <TextField
         name="holderName"
-        label="Name on card"
+        label={t.cards.holder}
         icon="user-round"
         defaultValue={record?.holderName}
         error={errors.holderName}
@@ -64,27 +71,28 @@ export function CardForm({ record, onSubmit, onCancel }: Props) {
       <div className={formStyles.row}>
         <TextField
           name="expiryMonth"
-          label="Expiry month"
+          label={t.cards.month}
           inputMode="numeric"
-          placeholder="MM"
+          placeholder={t.cards.monthHint}
           defaultValue={record?.expiryMonth}
           error={errors.expiryMonth}
         />
         <TextField
           name="expiryYear"
-          label="Expiry year"
+          label={t.cards.year}
           inputMode="numeric"
-          placeholder="YYYY"
+          placeholder={t.cards.yearHint}
           defaultValue={record?.expiryYear}
           error={errors.expiryYear}
         />
       </div>
       <TextAreaField
         name="notes"
-        label="Notes"
+        label={t.common.notes}
         defaultValue={record?.notes}
         error={errors.notes}
       />
+      <TagsField tags={tags} known={knownTags} onChange={setTags} />
     </FormDialog>
   );
 }

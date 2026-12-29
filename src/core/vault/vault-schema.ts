@@ -4,6 +4,7 @@ import {
   type Deleted,
   type OldPassword,
   type PasswordRecord,
+  type SecureNoteRecord,
   VaultError,
   type VaultPayload,
 } from "./vault.types";
@@ -12,6 +13,8 @@ export const MAX_RECORDS = 10_000;
 export const MAX_FIELD_CHARS = 2_000;
 export const MAX_NOTES_CHARS = 20_000;
 export const MAX_OLD_PASSWORDS = 10;
+export const MAX_TAGS = 10;
+export const MAX_TAG_CHARS = 40;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Only the form is checked: an unknown icon is shown as the first letter. */
@@ -20,11 +23,13 @@ const CARD_NUMBER = /^\d{12,19}$/;
 
 export function createEmptyPayload(): VaultPayload {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     passwords: [],
     creditCards: [],
+    secureNotes: [],
     deletedPasswords: [],
     deletedCards: [],
+    deletedNotes: [],
     lastBackupAt: null,
   };
 }
@@ -62,6 +67,11 @@ function list<T>(value: unknown, maxLength: number, parse: (item: unknown) => T)
   return Array.isArray(value) && value.length <= maxLength ? value.map(parse) : invalid();
 }
 
+function parseTag(value: unknown): string {
+  const tag = text(value, MAX_TAG_CHARS);
+  return tag !== "" && tag === tag.trim() ? tag : invalid();
+}
+
 function parsePassword(value: unknown): PasswordRecord {
   if (
     !hasExactKeys(value, [
@@ -74,6 +84,7 @@ function parsePassword(value: unknown): PasswordRecord {
       "passwordChangedAt",
       "history",
       "notes",
+      "tags",
       "favorite",
       "createdAt",
       "updatedAt",
@@ -92,6 +103,7 @@ function parsePassword(value: unknown): PasswordRecord {
     passwordChangedAt: timestamp(value.passwordChangedAt),
     history: list(value.history, MAX_OLD_PASSWORDS, parseOldPassword),
     notes: text(value.notes, MAX_NOTES_CHARS),
+    tags: list(value.tags, MAX_TAGS, parseTag),
     favorite: value.favorite,
     createdAt: timestamp(value.createdAt),
     updatedAt: timestamp(value.updatedAt),
@@ -108,6 +120,7 @@ function parseCreditCard(value: unknown): CreditCardRecord {
       "expiryMonth",
       "expiryYear",
       "notes",
+      "tags",
       "createdAt",
       "updatedAt",
     ])
@@ -121,6 +134,21 @@ function parseCreditCard(value: unknown): CreditCardRecord {
     expiryMonth: integer(value.expiryMonth, 1, 12),
     expiryYear: integer(value.expiryYear, 2000, 2100),
     notes: text(value.notes, MAX_NOTES_CHARS),
+    tags: list(value.tags, MAX_TAGS, parseTag),
+    createdAt: timestamp(value.createdAt),
+    updatedAt: timestamp(value.updatedAt),
+  };
+}
+
+function parseSecureNote(value: unknown): SecureNoteRecord {
+  if (!hasExactKeys(value, ["id", "title", "content", "tags", "createdAt", "updatedAt"])) {
+    return invalid();
+  }
+  return {
+    id: matching(value.id, UUID),
+    title: text(value.title),
+    content: text(value.content, MAX_NOTES_CHARS),
+    tags: list(value.tags, MAX_TAGS, parseTag),
     createdAt: timestamp(value.createdAt),
     updatedAt: timestamp(value.updatedAt),
   };
@@ -144,24 +172,29 @@ export function validatePayload(value: unknown): VaultPayload {
       "schemaVersion",
       "passwords",
       "creditCards",
+      "secureNotes",
       "deletedPasswords",
       "deletedCards",
+      "deletedNotes",
       "lastBackupAt",
     ]) ||
-    value.schemaVersion !== 3
+    value.schemaVersion !== 4
   ) {
     return invalid();
   }
   const payload: VaultPayload = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     passwords: list(value.passwords, MAX_RECORDS, parsePassword),
     creditCards: list(value.creditCards, MAX_RECORDS, parseCreditCard),
+    secureNotes: list(value.secureNotes, MAX_RECORDS, parseSecureNote),
     deletedPasswords: list(value.deletedPasswords, MAX_RECORDS, parseDeleted(parsePassword)),
     deletedCards: list(value.deletedCards, MAX_RECORDS, parseDeleted(parseCreditCard)),
+    deletedNotes: list(value.deletedNotes, MAX_RECORDS, parseDeleted(parseSecureNote)),
     lastBackupAt: value.lastBackupAt === null ? null : timestamp(value.lastBackupAt),
   };
   // Also across the trash, so that restoring can never make two records with one id.
   requireUniqueIds([...payload.passwords, ...payload.deletedPasswords.map(({ record }) => record)]);
   requireUniqueIds([...payload.creditCards, ...payload.deletedCards.map(({ record }) => record)]);
+  requireUniqueIds([...payload.secureNotes, ...payload.deletedNotes.map(({ record }) => record)]);
   return payload;
 }

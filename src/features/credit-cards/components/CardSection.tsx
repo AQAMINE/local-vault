@@ -1,69 +1,56 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "../../../components/common/Button";
 import { EmptyState } from "../../../components/common/EmptyState";
 import { Icon } from "../../../components/common/Icon";
 import { SearchField } from "../../../components/common/SearchField";
-import type { Notify } from "../../../components/common/Toast";
 import { deleteRecord } from "../../../core/vault/vault-trash";
-import type { CreditCardRecord, VaultPayload } from "../../../core/vault/vault.types";
+import type { CreditCardRecord } from "../../../core/vault/vault.types";
+import { useTexts } from "../../../i18n/LanguageProvider";
+import type { SectionProps } from "../../section.types";
+import { TagFilter } from "../../tags/components/TagFilter";
+import { type ListFilter, usableFilter } from "../../tags/tags";
+import { useEditing } from "../../useEditing";
 import type { CardDetails } from "../card.types";
 import { addCard, editCard, findCards } from "../services/card.service";
 import { CardForm } from "./CardForm";
 import { CardItem } from "./CardItem";
 import styles from "./CardSection.module.css";
 
-interface Props {
-  records: readonly CreditCardRecord[];
-  /** Returns false if the vault refused the change. */
-  onChange: (change: (payload: VaultPayload) => VaultPayload) => boolean;
-  onCopy: (text: string, label: string) => void;
-  onNotify: Notify;
-  /** Tells the application that a form with unsaved text is open. */
-  onEditingChange: (isEditing: boolean) => void;
-}
-
-export function CardSection({ records, onChange, onCopy, onNotify, onEditingChange }: Props) {
+export function CardSection(props: SectionProps<CreditCardRecord>) {
+  const { records, knownTags, onChange, onCopy, onNotify } = props;
+  const t = useTexts();
   const [query, setQuery] = useState("");
-  /** The id being edited, "new" for a new card, or null. */
-  const [editing, setEditing] = useState<string | null>(null);
+  const [chosenFilter, setFilter] = useState<ListFilter>("all");
+  const { edited, isEditing, setEditing } = useEditing(records, props.onEditingChange);
 
-  const isEditing = editing !== null;
-  useEffect(() => {
-    onEditingChange(isEditing);
-    return () => onEditingChange(false);
-  }, [isEditing, onEditingChange]);
-
-  const edited = records.find(({ id }) => id === editing) ?? null;
-  const found = findCards(records, query);
+  const filter = usableFilter(chosenFilter, records);
+  const found = findCards(records, query, filter);
 
   function submit(details: CardDetails) {
     if (!onChange(edited ? editCard(edited.id, details) : addCard(details))) return;
     setEditing(null);
-    onNotify("success", `${edited ? "Card updated" : "Card added"}. Save the vault to keep it.`);
+    onNotify("success", edited ? t.cards.updated : t.cards.added);
   }
 
   function remove(id: string) {
-    if (onChange(deleteRecord(id))) onNotify("success", "Card moved to the trash.");
+    if (onChange(deleteRecord(id))) onNotify("success", t.cards.trashed);
   }
 
   return (
-    <section aria-label="Credit cards" className={styles.section}>
+    <section aria-label={t.cards.title} className={styles.section}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Credit cards</h1>
+        <h1 className={styles.title}>{t.cards.title}</h1>
         <Button variant="primary" icon="plus" onClick={() => setEditing("new")}>
-          Add card
+          {t.cards.add}
         </Button>
       </header>
 
       {records.length === 0 ? (
-        <EmptyState
-          icon="credit-card"
-          title="No cards yet"
-          text="Add your first card. Its number stays masked until you choose to show it."
-        />
+        <EmptyState icon="credit-card" title={t.cards.emptyTitle} text={t.cards.emptyText} />
       ) : (
         <>
-          <SearchField label="Search cards" value={query} onChange={setQuery} />
+          <SearchField label={t.cards.search} value={query} onChange={setQuery} hasShortcut />
+          <TagFilter records={records} value={filter} onChange={setFilter} />
           <ul className={styles.grid}>
             {found.map((record) => (
               <CardItem
@@ -77,14 +64,19 @@ export function CardSection({ records, onChange, onCopy, onNotify, onEditingChan
           </ul>
           {found.length === 0 && (
             <p className={styles.nothing}>
-              <Icon name="search" /> No card matches “{query}”.
+              <Icon name="search" /> {t.cards.noMatch}
             </p>
           )}
         </>
       )}
 
       {isEditing && (
-        <CardForm record={edited} onSubmit={submit} onCancel={() => setEditing(null)} />
+        <CardForm
+          record={edited}
+          knownTags={knownTags}
+          onSubmit={submit}
+          onCancel={() => setEditing(null)}
+        />
       )}
     </section>
   );

@@ -21,6 +21,7 @@ const samplePassword = (title = "Example"): PasswordRecord => ({
   passwordChangedAt: NOW,
   history: [{ password: "before", replacedAt: NOW }],
   notes: "line 1\nline 2",
+  tags: ["Work"],
   favorite: true,
   createdAt: NOW,
   updatedAt: NOW,
@@ -33,6 +34,7 @@ const sampleCard = (): CreditCardRecord => ({
   expiryMonth: 12,
   expiryYear: 2030,
   notes: "",
+  tags: [],
   createdAt: NOW,
   updatedAt: NOW,
 });
@@ -209,7 +211,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":4,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":5,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });
@@ -253,6 +255,9 @@ describe("schema and migration", () => {
       })(),
     ],
     ["a bad backup date", { ...createEmptyPayload(), lastBackupAt: "today" }],
+    ["an empty tag", withPassword({ tags: [""] })],
+    ["a tag that is too long", withCard({ tags: ["x".repeat(41)] })],
+    ["a note without a title", { ...createEmptyPayload(), secureNotes: [{ content: "x" }] }],
     ["a missing icon", withPassword({ icon: undefined })],
     ["huge notes", withPassword({ notes: "x".repeat(20_001) })],
     ["a bad date", withPassword({ createdAt: "yesterday" })],
@@ -280,23 +285,47 @@ describe("schema and migration", () => {
   });
 });
 
-test("upgrades the real content of versions 1 and 2", () => {
-  const { icon: _icon, passwordChangedAt: _changed, history: _history, ...one } = samplePassword();
-  const cards = [sampleCard()];
-  const added = { passwordChangedAt: one.updatedAt, history: [] };
+test("upgrades the real content of versions 1, 2 and 3", () => {
+  const { tags: _tags, ...three } = { ...samplePassword(), history: [] };
+  const { icon, passwordChangedAt: _changed, history: _history, ...one } = three;
+  const { tags: _cardTags, ...card } = sampleCard();
+  const expected = {
+    ...createEmptyPayload(),
+    passwords: [{ ...three, icon, passwordChangedAt: one.updatedAt, tags: [] }],
+    creditCards: [{ ...card, tags: [] }],
+  };
 
   const upgrade = (payload: object) => validatePayload(migratePayload(payload));
-  expect(upgrade({ schemaVersion: 1, passwords: [one], creditCards: cards })).toEqual({
-    ...createEmptyPayload(),
-    passwords: [{ ...one, icon: "", ...added }],
-    creditCards: cards,
+  const old = (schemaVersion: number, password: object) => ({
+    schemaVersion,
+    passwords: [password],
+    creditCards: [card],
   });
-  const two = { ...one, icon: "github" };
-  expect(upgrade({ schemaVersion: 2, passwords: [two], creditCards: cards })).toEqual({
-    ...createEmptyPayload(),
-    passwords: [{ ...two, ...added }],
-    creditCards: cards,
-  });
+  expect(upgrade(old(1, one))).toEqual(expected);
+  expect(upgrade(old(2, { ...one, icon }))).toEqual(expected);
+  expect(
+    upgrade({
+      ...old(3, three),
+      deletedPasswords: [],
+      deletedCards: [{ deletedAt: NOW, record: { ...card, id: crypto.randomUUID() } }],
+      lastBackupAt: NOW,
+    }),
+  ).toMatchObject({ ...expected, deletedCards: [{ record: { tags: [] } }], lastBackupAt: NOW });
+});
+
+test("refuses a change that would make the vault too large to encrypt", async () => {
+  const manager = await newVault();
+  const big = (amount: number) =>
+    Array.from({ length: amount }, () => ({ ...samplePassword(), notes: "x".repeat(20_000) }));
+  manager.update((payload) => ({ ...payload, passwords: big(400) }));
+  const before = manager.getSnapshot().payload;
+  expect(() => manager.update((payload) => ({ ...payload, passwords: big(600) }))).toThrow(
+    expect.objectContaining({ code: "PAYLOAD_TOO_LARGE" }),
+  );
+  expect(manager.getSnapshot().payload).toBe(before);
+  // Without the check, the automatic lock would fail here and leave the vault open.
+  await manager.lockKeepingDraft();
+  expect(manager.getSnapshot()).toMatchObject({ status: "locked", hasDraft: true });
 });
 
 describe("saving", () => {

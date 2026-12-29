@@ -14,6 +14,7 @@ export function useSecretClipboard(isUnlocked: boolean) {
     if (!isUnlocked) void clipboard.clear();
   }, [isUnlocked]);
 
-  const copy = (text: string) => clipboard.copy(text, clearAfterSeconds * 1000);
+  const copy = (text: string, onBlocked: () => void) =>
+    clipboard.copy(text, clearAfterSeconds * 1000, onBlocked);
   return { copy, clearAfterSeconds, setClearAfterSeconds };
 }

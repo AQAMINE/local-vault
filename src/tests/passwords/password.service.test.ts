@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteRecord } from "../../core/vault/vault-trash";
 import { createEmptyPayload, validatePayload } from "../../core/vault/vault-schema";
+import type { ListFilter } from "../../features/tags/tags";
 import type { PasswordInput } from "../../features/passwords/password.types";
 import {
   normalizeUrl,
@@ -21,6 +22,7 @@ const input = (change: Partial<PasswordInput> = {}): PasswordInput => ({
   username: "amina",
   password: " keep my spaces ",
   notes: "",
+  tags: [],
   ...change,
 });
 
@@ -106,8 +108,8 @@ describe("search and favorites", () => {
     input({ title: "Apple", icon: "", url: "", username: "Karim" }),
     input({ title: "Forum", icon: "", url: "https://talk.example/", username: "u3" }),
   ].reduce((result, item) => addPassword(item)(result), createEmptyPayload());
-  const titles = (query: string, favoritesOnly = false, records = payload.passwords) =>
-    findPasswords(records, query, favoritesOnly).map(({ title }) => title);
+  const titles = (query: string, filter: ListFilter = "all", records = payload.passwords) =>
+    findPasswords(records, query, filter).map(({ title }) => title);
 
   test("finds by title, website or username in any letter case", () => {
     expect(titles("ZEBRA")).toEqual(["Zebra bank"]);
@@ -123,8 +125,8 @@ describe("search and favorites", () => {
 
   test("puts favorites first and can show only them", () => {
     const { passwords } = toggleFavorite(payload.passwords[0]!.id)(payload);
-    expect(titles("", false, passwords)).toEqual(["Zebra bank", "Apple", "Forum"]);
-    expect(titles("", true, passwords)).toEqual(["Zebra bank"]);
+    expect(titles("", "all", passwords)).toEqual(["Zebra bank", "Apple", "Forum"]);
+    expect(titles("", "favorites", passwords)).toEqual(["Zebra bank"]);
   });
 });
 

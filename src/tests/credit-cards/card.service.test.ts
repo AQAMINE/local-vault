@@ -25,6 +25,7 @@ const details = (change: Partial<CardDetails> = {}): CardDetails => ({
   expiryMonth: 12,
   expiryYear: 2030,
   notes: "",
+  tags: [],
   ...change,
 });
 
@@ -34,6 +35,7 @@ const input = (change: Partial<CardInput> = {}): CardInput => ({
   expiryMonth: "12",
   expiryYear: "2030",
   notes: "",
+  tags: [],
   ...change,
 });
 

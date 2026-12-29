@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { IconButton } from "../../../components/common/Button";
 import type { CreditCardRecord } from "../../../core/vault/vault.types";
+import { useTexts } from "../../../i18n/LanguageProvider";
+import { TagList } from "../../tags/components/TagList";
 import {
   cardArt,
   cardBrand,
@@ -22,36 +24,38 @@ interface Props {
 }
 
 export function CardItem({ record, onCopy, onEdit, onDelete }: Props) {
+  const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);
 
   return (
     <li
       className={styles.item}
-      aria-label={`${record.holderName}, ending in ${lastFour(record.cardNumber)}`}
+      aria-label={t.cards.named(record.holderName, lastFour(record.cardNumber))}
     >
       <BankCard
         number={isVisible ? formatCardNumber(record.cardNumber) : maskCardNumber(record.cardNumber)}
         holderName={record.holderName}
         expiry={formatExpiry(record)}
-        brand={cardBrand(record.cardNumber)}
+        brand={cardBrand(record.cardNumber) ?? t.cards.otherBrand}
         art={cardArt(record.id, CARD_ART_COUNT)}
         isExpired={isExpired(record)}
       />
       <div className={styles.actions}>
         <IconButton
           icon={isVisible ? "eye-off" : "eye"}
-          label={isVisible ? "Hide card number" : "Show card number"}
+          label={isVisible ? t.cards.hideNumber : t.cards.showNumber}
           onClick={() => setIsVisible(!isVisible)}
         />
         <IconButton
           icon="copy"
-          label="Copy card number"
-          onClick={() => onCopy(record.cardNumber, "Card number")}
+          label={t.cards.copyNumber}
+          onClick={() => onCopy(record.cardNumber, t.cards.number)}
         />
         <span className={styles.spacer} />
-        <IconButton icon="pencil" label="Edit" onClick={onEdit} />
-        <IconButton icon="trash-2" label="Delete" tone="danger" onClick={onDelete} />
+        <IconButton icon="pencil" label={t.common.edit} onClick={onEdit} />
+        <IconButton icon="trash-2" label={t.common.delete} tone="danger" onClick={onDelete} />
       </div>
+      <TagList tags={record.tags} />
       {record.notes && <p className={styles.notes}>{record.notes}</p>}
     </li>
   );

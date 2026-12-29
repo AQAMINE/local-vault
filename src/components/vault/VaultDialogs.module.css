@@ -55,6 +55,34 @@
   font-size: 14px;
 }
 
+.shortcuts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+.shortcuts kbd {
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
 .strength {
   display: grid;
   gap: 8px;

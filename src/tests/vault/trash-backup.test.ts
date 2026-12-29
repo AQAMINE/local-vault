@@ -18,13 +18,13 @@ const START = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 24 * 60 * 60 * 1000;
 const setDay = (day: number) => vi.setSystemTime(START + day * DAY);
 
-const input = { title: "Mail", icon: "", url: "", username: "", password: "x", notes: "" };
+const input = { title: "Mail", icon: "", url: "", username: "", password: "x", notes: "", tags: [] };
 const card = {
   holderName: "Amina",
   cardNumber: "4111111111111111",
   expiryMonth: 1,
   expiryYear: 2030,
-  notes: "",
+  notes: "", tags: []
 };
 
 beforeEach(() => void vi.useFakeTimers({ now: START, toFake: ["Date"] }));

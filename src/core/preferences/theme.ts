@@ -1,11 +1,9 @@
-export type ThemeChoice = "auto" | "light" | "dark";
-export type Theme = "light" | "dark";
+import { storedChoice } from "./stored-choice";
 
-/**
- * The only thing this application keeps in browser storage. It says "light" or
- * "dark" and nothing about the vault. With "auto", nothing is stored.
- */
-const STORAGE_KEY = "local-vault-theme";
+export type Theme = "light" | "dark";
+export type ThemeChoice = "auto" | Theme;
+
+const stored = storedChoice<Theme>("local-vault-theme", ["light", "dark"]);
 
 const DAY_STARTS_AT = 7;
 const NIGHT_STARTS_AT = 19;
@@ -17,23 +15,11 @@ export function resolveTheme(choice: ThemeChoice, now: Date = new Date()): Theme
   return hour >= DAY_STARTS_AT && hour < NIGHT_STARTS_AT ? "light" : "dark";
 }
 
-export function loadThemeChoice(): ThemeChoice {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" ? stored : "auto";
-  } catch {
-    return "auto";
-  }
-}
+export const loadThemeChoice = (): ThemeChoice => stored.load() ?? "auto";
 
-export function saveThemeChoice(choice: ThemeChoice): void {
-  try {
-    if (choice === "auto") localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, choice);
-  } catch {
-    // Storage can be blocked. The choice then lasts until the page is closed.
-  }
-}
+/** With "auto", nothing is stored. */
+export const saveThemeChoice = (choice: ThemeChoice): void =>
+  stored.save(choice === "auto" ? null : choice);
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;

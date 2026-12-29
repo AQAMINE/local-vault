@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { IconButton } from "./Button";
 import { classes } from "./classes";
 import { Icon } from "./Icon";
@@ -30,6 +31,7 @@ export function useToast() {
 }
 
 export function Toast({ message, onDismiss }: { message: Message | null; onDismiss: () => void }) {
+  const t = useTexts();
   const region = useRef<HTMLDivElement>(null);
 
   // A popover is drawn above open windows, but only above those opened before it.
@@ -49,7 +51,7 @@ export function Toast({ message, onDismiss }: { message: Message | null; onDismi
         <div key={message.text} className={classes(styles.toast, styles[message.tone])}>
           <Icon name={TONE_ICONS[message.tone]} size={20} />
           <span className={styles.text}>{message.text}</span>
-          <IconButton icon="x" label="Dismiss" onClick={onDismiss} />
+          <IconButton icon="x" label={t.common.dismiss} onClick={onDismiss} />
         </div>
       )}
     </div>

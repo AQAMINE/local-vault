@@ -51,7 +51,7 @@
 }
 
 .control:has(button) {
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 
 .input {

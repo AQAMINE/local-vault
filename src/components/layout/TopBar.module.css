@@ -1,6 +1,6 @@
 .bar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: 12px 20px;
   padding: 18px 0;
@@ -27,6 +27,11 @@
   color: var(--accent);
 }
 
+.logo,
+.actions > * {
+  flex: none;
+}
+
 .tabs {
   display: flex;
   gap: 4px;
@@ -43,7 +48,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 14px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -77,9 +82,9 @@
   gap: 4px;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1150px) {
   .bar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr max-content;
   }
 
   .tabs {
@@ -89,6 +94,17 @@
 
   .tab {
     padding: 0 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Only the icon stays visible. Screen readers still get the word. */
+  .lockText {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 
@@ -104,7 +120,9 @@
     min-height: 56px;
     padding: 0 2px;
     border-radius: 18px;
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   .count {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { FormDialog } from "../common/FormDialog";
 import { Notice } from "../common/Notice";
 import { TextField } from "../common/TextField";
@@ -17,12 +18,13 @@ interface Props {
 
 export function UnlockDialog(props: Props) {
   const { fileName, isBusy, notice, needsNewPassword, onUnlock, onClose } = props;
+  const t = useTexts();
   const [error, setError] = useState<string | null>(null);
 
   async function submit(fields: FormData) {
     const password = String(fields.get("password"));
     if (!password) {
-      setError("Type your master password.");
+      setError(t.masterPassword.empty);
       return;
     }
     setError(null);
@@ -31,10 +33,10 @@ export function UnlockDialog(props: Props) {
 
   return (
     <FormDialog
-      title="Unlock vault"
+      title={t.masterPassword.unlockTitle}
       icon="lock"
-      description={fileName}
-      submitLabel="Unlock"
+      description={<bdi>{fileName}</bdi>}
+      submitLabel={t.start.unlock}
       submitIcon="lock-open"
       isBusy={isBusy}
       error={error}
@@ -43,12 +45,10 @@ export function UnlockDialog(props: Props) {
       onClose={onClose}
     >
       {notice && <Notice tone="info">{notice}</Notice>}
-      {needsNewPassword && (
-        <Notice tone="warning">You changed the master password, so use the new one.</Notice>
-      )}
+      {needsNewPassword && <Notice tone="warning">{t.masterPassword.changedNotice}</Notice>}
       <TextField
         name="password"
-        label="Master password"
+        label={t.masterPassword.field}
         icon="key-round"
         isSecret
         data-autofocus

@@ -17,6 +17,7 @@ const oneCard = addCard({
   expiryMonth: 1,
   expiryYear: 2020,
   notes: "",
+  tags: [],
 })(createEmptyPayload());
 
 function Harness({ initial }: { initial: VaultPayload }) {
@@ -24,6 +25,7 @@ function Harness({ initial }: { initial: VaultPayload }) {
   return (
     <CardSection
       records={payload.creditCards}
+      knownTags={[]}
       onChange={(change) => {
         setPayload(change);
         return true;

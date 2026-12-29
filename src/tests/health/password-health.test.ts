@@ -13,7 +13,7 @@ function records(...entries: [title: string, password: string, changedAt?: strin
     icon: "",
     url: "",
     username: "",
-    notes: "",
+    notes: "", tags: []
   }));
   return addPasswords(inputs)(createEmptyPayload()).passwords.map(
     (record, i): PasswordRecord => ({

@@ -1,5 +1,6 @@
 import { MAX_OLD_PASSWORDS } from "../../../core/vault/vault-schema";
 import type { OldPassword, PasswordRecord, VaultPayload } from "../../../core/vault/vault.types";
+import { type ListFilter, matchesFilter } from "../../tags/tags";
 import type { PasswordInput } from "../password.types";
 import { normalizeUrl } from "../password.validation";
 
@@ -14,6 +15,7 @@ function clean(input: PasswordInput): PasswordInput {
     username: input.username.trim(),
     password: input.password,
     notes: input.notes,
+    tags: input.tags,
   };
 }
 
@@ -83,17 +85,17 @@ export function toggleFavorite(id: string): Change {
   return changeRecord(id, (record) => ({ ...record, favorite: !record.favorite }));
 }
 
-/** Searches title, website and username. Favorites come first, then by title. */
+/** Searches title, website, username and tags. Favorites come first, then by title. */
 export function findPasswords(
   records: readonly PasswordRecord[],
   query: string,
-  favoritesOnly: boolean,
+  filter: ListFilter,
 ): PasswordRecord[] {
   const text = query.trim().toLowerCase();
   return records
-    .filter((record) => !favoritesOnly || record.favorite)
+    .filter((record) => matchesFilter(record, filter))
     .filter((record) =>
-      [record.title, record.url, record.username].some((field) =>
+      [record.title, record.url, record.username, ...record.tags].some((field) =>
         field.toLowerCase().includes(text),
       ),
     )

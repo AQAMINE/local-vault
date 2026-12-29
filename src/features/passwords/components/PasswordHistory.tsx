@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { IconButton } from "../../../components/common/Button";
 import type { OldPassword } from "../../../core/vault/vault.types";
+import { useTexts } from "../../../i18n/LanguageProvider";
 import styles from "./PasswordSection.module.css";
 
 interface Props {
@@ -10,15 +11,16 @@ interface Props {
 }
 
 export function PasswordHistory({ history, onCopy, onRestore }: Props) {
+  const t = useTexts();
   return (
     <details className={styles.notes}>
-      <summary>Old passwords ({history.length})</summary>
+      <summary>{t.passwords.old(history.length)}</summary>
       <ul>
         {history.map((old, index) => (
           <OldPasswordRow
             key={`${old.replacedAt} ${index}`}
             old={old}
-            onCopy={() => onCopy(old.password, "Old password")}
+            onCopy={() => onCopy(old.password, t.passwords.oldPassword)}
             onRestore={() => onRestore(old)}
           />
         ))}
@@ -34,19 +36,22 @@ interface RowProps {
 }
 
 function OldPasswordRow({ old, onCopy, onRestore }: RowProps) {
+  const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);
-  const date = new Date(old.replacedAt).toLocaleDateString();
+  const date = new Date(old.replacedAt).toLocaleDateString(t.locale);
   return (
-    <li className={styles.old} aria-label={`Replaced on ${date}`}>
-      <span className={styles.date}>Until {date}</span>
-      <code className={styles.password}>{isVisible ? old.password : "••••••••"}</code>
+    <li className={styles.old} aria-label={t.passwords.replacedOn(date)}>
+      <span className={styles.date}>{t.passwords.until(date)}</span>
+      <code className={styles.password}>
+        <bdi dir="ltr">{isVisible ? old.password : "••••••••"}</bdi>
+      </code>
       <IconButton
         icon={isVisible ? "eye-off" : "eye"}
-        label={isVisible ? "Hide old password" : "Show old password"}
+        label={isVisible ? t.passwords.hideOld : t.passwords.showOld}
         onClick={() => setIsVisible(!isVisible)}
       />
-      <IconButton icon="copy" label="Copy old password" onClick={onCopy} />
-      <IconButton icon="rotate-ccw" label="Use this password again" onClick={onRestore} />
+      <IconButton icon="copy" label={t.passwords.copyOld} onClick={onCopy} />
+      <IconButton icon="rotate-ccw" label={t.passwords.useAgain} onClick={onRestore} />
     </li>
   );
 }

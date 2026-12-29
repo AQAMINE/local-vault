@@ -17,7 +17,7 @@ const bank = addPassword({
   url: "https://bank.example",
   username: "amina",
   password: "s3cret!",
-  notes: "",
+  notes: "", tags: []
 })(createEmptyPayload());
 
 function Harness({ initial }: { initial: VaultPayload }) {
@@ -25,6 +25,7 @@ function Harness({ initial }: { initial: VaultPayload }) {
   return (
     <PasswordSection
       records={payload.passwords}
+      knownTags={[]}
       onChange={(change) => {
         setPayload(change);
         return true;

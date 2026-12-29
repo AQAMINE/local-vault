@@ -3,14 +3,22 @@ import { SecretClipboard } from "../../core/security/clipboard";
 
 let content = "";
 let hasFocus = true;
+/** Firefox and Safari allow writing only just after a click or a key. */
+let isAllowed = true;
 
 beforeEach(() => {
   vi.useFakeTimers();
   content = "";
   hasFocus = true;
+  isAllowed = true;
   vi.spyOn(document, "hasFocus").mockImplementation(() => hasFocus);
   vi.stubGlobal("navigator", {
-    clipboard: { writeText: async (text: string) => void (content = text) },
+    clipboard: {
+      writeText: async (text: string) => {
+        if (!hasFocus || !isAllowed) throw new Error("Not allowed");
+        content = text;
+      },
+    },
   });
 });
 
@@ -46,6 +54,26 @@ test("waits for focus when the user is in another window", async () => {
   window.dispatchEvent(new Event("focus"));
   await vi.advanceTimersByTimeAsync(0);
   expect(content).toBe("");
+});
+
+test("waits for a click where the browser asks for one, and says so once", async () => {
+  const onBlocked = vi.fn();
+  await new SecretClipboard().copy("secret", 15_000, onBlocked);
+  isAllowed = false;
+  await vi.advanceTimersByTimeAsync(15_000);
+  window.dispatchEvent(new Event("focus"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(content).toBe("secret");
+  expect(onBlocked).toHaveBeenCalledOnce();
+
+  isAllowed = true;
+  window.dispatchEvent(new Event("click"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(content).toBe("");
+  content = "something new";
+  window.dispatchEvent(new Event("click"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(content).toBe("something new");
 });
 
 test("keeps something else that the user copied on the page", async () => {

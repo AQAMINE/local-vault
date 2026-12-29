@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
   addPassword,
+  button,
   click,
   createVault,
+  expectLocked,
   expectState,
   exportVault,
   fill,
@@ -120,4 +122,61 @@ test("reminds about a backup, and saves its date in the open file", async ({ pag
 
   await reopen("2026-01-05T10:00:00Z");
   await expect(page.getByText("You have no backup yet")).toHaveCount(0);
+});
+
+test("notes and tags are saved, found by tag and never shown by themselves", async ({ page }) => {
+  await createVault(page);
+  await openTab(page, "Notes");
+  await click(page, "Add note");
+  await fill(page, { Title: "Home Wi-Fi", "Secret text": "router-code\nline 2" });
+  await click(page, "Add tag Family");
+  await page.getByLabel("Add a tag").fill("internet");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await click(page, "Add");
+  await openTab(page, "Passwords");
+  await click(page, "Add password");
+  await fill(page, { Title: "Bank", Password: "x" });
+  await expect(button(page, "Add tag internet")).toBeVisible();
+  await click(page, "Add tag Bank");
+  await click(page, "Add");
+  await addPassword(page, "Mail");
+  await click(page, "Bank");
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  const file = await exportVault(page);
+  expect(file.toString()).not.toMatch(/router-code|internet/);
+
+  await page.reload();
+  await importVault(page, file);
+  await unlock(page, MASTER);
+  await openTab(page, "Notes");
+  const note = page.getByRole("listitem", { name: "Home Wi-Fi" });
+  await expect(note).toContainText("Family");
+  expect(await page.content()).not.toContain("router-code");
+  await click(page, "Show text");
+  await expect(note).toContainText("router-code");
+  await click(page, "Delete");
+  await openTab(page, "Trash");
+  await click(page, "Restore");
+  await openTab(page, "Notes");
+  await expect(note).toBeVisible();
+});
+
+test("keyboard shortcuts search, save and lock", async ({ page }) => {
+  await createVault(page);
+  await addPassword(page, "Mail");
+  await openTab(page, "Trash");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("searchbox", { name: "Search passwords" })).toBeFocused();
+  await page.keyboard.type("mai");
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+
+  await page.evaluate(() => {
+    window.showSaveFilePicker = async () =>
+      (await navigator.storage.getDirectory()).getFileHandle("keys.vault", { create: true });
+  });
+  await page.keyboard.press("Control+s");
+  await expectState(page, "All changes saved");
+  await page.keyboard.press("Alt+l");
+  await expectLocked(page);
 });

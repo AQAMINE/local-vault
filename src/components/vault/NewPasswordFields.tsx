@@ -4,12 +4,12 @@ import {
   type MasterPasswordCheck,
   MIN_MASTER_PASSWORD_CHARS,
 } from "../../core/security/password-strength";
+import type { Texts } from "../../i18n/en";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { classes } from "../common/classes";
 import { Icon } from "../common/Icon";
 import { TextField } from "../common/TextField";
 import styles from "./VaultDialogs.module.css";
-
-const LEVELS = ["Very weak", "Weak", "Weak", "Almost strong enough", "Strong"] as const;
 
 const readFields = (fields: FormData) => ({
   password: String(fields.get("password")),
@@ -17,19 +17,18 @@ const readFields = (fields: FormData) => ({
 });
 
 /** Returns what is wrong with the two fields, or null. */
-export function findNewPasswordError(fields: FormData): string | null {
+export function findNewPasswordError(fields: FormData, t: Texts): string | null {
   const { password, confirmation } = readFields(fields);
   const { isLongEnough, isStrong, advice } = checkMasterPassword(password);
-  if (!isLongEnough) {
-    return `Use at least ${MIN_MASTER_PASSWORD_CHARS} characters, then type both again.`;
-  }
-  if (!isStrong) return `This password is too easy to guess. ${advice}`;
-  if (password !== confirmation) return "The two passwords are different. Type both again.";
+  if (!isLongEnough) return t.masterPassword.tooShort(MIN_MASTER_PASSWORD_CHARS);
+  if (!isStrong) return `${t.masterPassword.tooEasy} ${t.advice[advice]}`;
+  if (password !== confirmation) return t.masterPassword.different;
   return null;
 }
 
 /** Change the key of this component to start again with empty fields. */
 export function NewPasswordFields({ hasFocus = false }: { hasFocus?: boolean }) {
+  const t = useTexts();
   // Only the results of the checks are kept here, never the password.
   const [check, setCheck] = useState<MasterPasswordCheck | null>(null);
   const [isMatching, setIsMatching] = useState(false);
@@ -45,11 +44,13 @@ export function NewPasswordFields({ hasFocus = false }: { hasFocus?: boolean }) 
   // A short password is never shown as strong, whatever the estimate says.
   const score = check ? (check.isLongEnough ? check.score : Math.min(check.score, 2)) : 0;
 
+  const level = t.masterPassword.levels[score];
+
   return (
     <div className={styles.group} onInput={update}>
       <TextField
         name="password"
-        label="New master password"
+        label={t.masterPassword.new}
         icon="key-round"
         isSecret
         data-autofocus={hasFocus || undefined}
@@ -58,11 +59,11 @@ export function NewPasswordFields({ hasFocus = false }: { hasFocus?: boolean }) 
         <div className={classes(styles.strength, check.isStrong && styles.strong)}>
           <div
             role="meter"
-            aria-label="Password strength"
+            aria-label={t.masterPassword.strength}
             aria-valuemin={0}
             aria-valuemax={4}
             aria-valuenow={score}
-            aria-valuetext={LEVELS[score]}
+            aria-valuetext={level}
             className={styles.bars}
           >
             {[1, 2, 3, 4].map((step) => (
@@ -70,17 +71,17 @@ export function NewPasswordFields({ hasFocus = false }: { hasFocus?: boolean }) 
             ))}
           </div>
           <p>
-            <strong>{LEVELS[score]}.</strong>{" "}
-            {check.isStrong ? "This would take very long to guess." : check.advice}
+            <strong>{level}.</strong>{" "}
+            {check.isStrong ? t.masterPassword.strong : t.advice[check.advice]}
           </p>
         </div>
       )}
-      <TextField name="confirmation" label="Repeat it" icon="key-round" isSecret />
+      <TextField name="confirmation" label={t.masterPassword.repeat} icon="key-round" isSecret />
       <ul className={styles.checks}>
         <Check isDone={check?.isLongEnough ?? false}>
-          At least {MIN_MASTER_PASSWORD_CHARS} characters
+          {t.masterPassword.minimum(MIN_MASTER_PASSWORD_CHARS)}
         </Check>
-        <Check isDone={isMatching}>Both are the same</Check>
+        <Check isDone={isMatching}>{t.masterPassword.same}</Check>
       </ul>
     </div>
   );

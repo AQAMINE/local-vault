@@ -12,7 +12,7 @@ export function backupReminder(
   payload: VaultPayload,
   now: number = Date.now(),
 ): "never" | "old" | null {
-  const records = [...payload.passwords, ...payload.creditCards];
+  const records = [...payload.passwords, ...payload.creditCards, ...payload.secureNotes];
   const { lastBackupAt } = payload;
   if (lastBackupAt === null) {
     return records.some(({ createdAt }) => now - Date.parse(createdAt) > DAY_MS) ? "never" : null;

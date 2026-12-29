@@ -1,25 +1,33 @@
 import { VaultError } from "./vault.types";
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 /** The function at key N turns a version N payload into version N + 1. */
 export type Migrations = Readonly<Record<number, (payload: object) => object>>;
 
 /** Bad records are passed on as they are, because the validation afterwards refuses them. */
-function changePasswords(payload: object, change: (record: object) => object): object {
-  if (!("passwords" in payload) || !Array.isArray(payload.passwords)) return payload;
-  const passwords = payload.passwords.map((record: unknown) =>
+function changeList(payload: object, name: string, change: (record: object) => object): object {
+  const list: unknown = (payload as Record<string, unknown>)[name];
+  if (!Array.isArray(list)) return payload;
+  const changed = list.map((record: unknown) =>
     typeof record === "object" && record !== null ? change(record) : record,
   );
-  return { ...payload, passwords };
+  return { ...payload, [name]: changed };
 }
+
+const addTags = (record: object) => ({ ...record, tags: [] });
+
+const addTagsToDeleted = (deleted: object) =>
+  "record" in deleted && typeof deleted.record === "object" && deleted.record !== null
+    ? { ...deleted, record: addTags(deleted.record) }
+    : deleted;
 
 const MIGRATIONS: Migrations = {
   // Version 2 added the icon of a password.
-  1: (payload) => changePasswords(payload, (record) => ({ ...record, icon: "" })),
+  1: (payload) => changeList(payload, "passwords", (record) => ({ ...record, icon: "" })),
   // Version 3 added the trash, old passwords and the date of the last backup.
   2: (payload) => ({
-    ...changePasswords(payload, (record) => ({
+    ...changeList(payload, "passwords", (record) => ({
       ...record,
       // The password is at least as old as the last change of the record.
       passwordChangedAt: "updatedAt" in record ? record.updatedAt : null,
@@ -29,6 +37,15 @@ const MIGRATIONS: Migrations = {
     deletedCards: [],
     lastBackupAt: null,
   }),
+  // Version 4 added tags and secure notes.
+  3: (payload) => {
+    let next = payload;
+    for (const name of ["passwords", "creditCards"]) next = changeList(next, name, addTags);
+    for (const name of ["deletedPasswords", "deletedCards"]) {
+      next = changeList(next, name, addTagsToDeleted);
+    }
+    return { ...next, secureNotes: [], deletedNotes: [] };
+  },
 };
 
 /** Upgrades an older payload one version at a time. Validate the result afterwards. */
