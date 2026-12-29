@@ -1,4 +1,4 @@
-import type { VaultEnvelope, VaultKey } from "../crypto/crypto.types";
+import type { KdfConfig, VaultEnvelope, VaultKey } from "../crypto/crypto.types";
 import { decryptEnvelope, encryptPayload } from "../crypto/encryption.service";
 import { decodePayload, encodePayload } from "../vault/vault-parser";
 import { validatePayload } from "../vault/vault-schema";
@@ -44,6 +44,28 @@ export class VaultSession {
 
   get isDirty(): boolean {
     return this.#revision !== this.#savedRevision;
+  }
+
+  /** The salt and the settings of the key. They are not secret. */
+  get kdf(): KdfConfig {
+    return this.#vaultKey.kdf;
+  }
+
+  /** Keys cannot be read, so this checks whether one can decrypt what the other encrypted. */
+  async hasSameKey(candidate: VaultKey): Promise<boolean> {
+    const probe = await encryptPayload(this.#vaultKey, new Uint8Array(1));
+    try {
+      await decryptEnvelope(candidate.key, probe);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The records are encrypted with the new key from the next save on. */
+  replaceKey(vaultKey: VaultKey): void {
+    this.#vaultKey = vaultKey;
+    this.#revision++;
   }
 
   /** Invalid changes throw and leave the current records untouched. */

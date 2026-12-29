@@ -59,6 +59,14 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   file format did not change. With it, 171 unit tests and 18 browser tests pass on the target Mac.
 - The theme is the only setting kept in browser storage. See SECURITY.md.
 - Only one form can be open at a time now, so the browser test with two open forms was removed.
+- Password generator, a check that refuses weak master passwords, and changing the master password. The
+  file format did not change: `change-password.test.ts` opens a file made by the previous version. With
+  this, 203 unit tests and 19 browser tests pass on the target Mac, with 0 known vulnerabilities and
+  100 of 100 packages with verified signatures.
+- Icon picker with a search box for passwords. The content of a vault is now at version 2, which adds the
+  icon. Older vaults are upgraded when they are opened, and written as version 2 at the next save.
+  After that, an older copy of the application refuses them. 212 unit tests and 20 browser tests
+  pass on Linux. They still have to be run on the Mac.
 
 ## Differences from the suggested structure
 
@@ -76,7 +84,6 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 - Text in a form that is open when the automatic lock starts is lost.
 - Unsaved changes are lost if the page is closed, reloaded or crashes.
 - The clipboard can be cleared only while the page has focus.
-- The master password of an existing vault cannot be changed yet.
 - A vault can hold about 10 MB of data and 10,000 records of each kind.
 
 [SECURITY.md](SECURITY.md) has the complete list, with the threat model.

@@ -1,6 +1,8 @@
 export interface PasswordRecord {
   readonly id: string;
   readonly title: string;
+  /** The id of an icon of this application, or "" for the first letter of the title. */
+  readonly icon: string;
   readonly url: string;
   readonly username: string;
   readonly password: string;
@@ -23,7 +25,7 @@ export interface CreditCardRecord {
 
 /** The decrypted content of a vault. */
 export interface VaultPayload {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly passwords: readonly PasswordRecord[];
   readonly creditCards: readonly CreditCardRecord[];
 }
@@ -33,7 +35,9 @@ const ERROR_MESSAGES = {
   FILE_TOO_LARGE: "This file is too large to be a vault.",
   INVALID_PAYLOAD: "The vault content is not valid.",
   UNSUPPORTED_SCHEMA: "This vault was made by a newer version of the application.",
-  WEAK_PASSWORD: "Use at least 12 characters for the master password.",
+  WEAK_PASSWORD: "This master password is too short or too easy to guess.",
+  WRONG_PASSWORD: "The current master password is wrong. Nothing was changed.",
+  SAME_PASSWORD: "The new master password is the same as the current one.",
   WRONG_STATE: "This action is not available right now.",
   BUSY: "Another operation is still running.",
   CANCELLED: "The operation was cancelled.",

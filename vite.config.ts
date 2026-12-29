@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react(), pagePolicy()],
   server: { host: "127.0.0.1" },
   preview: { host: "127.0.0.1", headers: SECURITY_HEADERS },
-  build: { sourcemap: false },
+  build: {
+    sourcemap: false,
+    // The word lists for the password check are large, but they come from this computer.
+    chunkSizeWarningLimit: 1000,
+  },
   test: {
     environment: "jsdom",
     include: ["src/tests/**/*.test.{ts,tsx}"],

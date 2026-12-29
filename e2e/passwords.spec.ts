@@ -58,3 +58,18 @@ test("an open form protects its text and blocks the page behind it", async ({ pa
   await expect(page.getByText("Discard what you typed?")).toHaveCount(0);
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Half typed");
 });
+
+test("the icon picker keeps the form and works with the keyboard", async ({ page }) => {
+  await createVault(page);
+  await click(page, "Add password");
+  await fill(page, { Title: "Half typed" });
+  await click(page, "Choose icon");
+  await page.keyboard.type("no such icon");
+  await expect(page.getByText("No icon matches")).toBeVisible();
+  // Enter in the search must not send the form behind it.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Search icons")).toHaveCount(0);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Half typed");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

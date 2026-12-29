@@ -15,6 +15,7 @@ import {
 
 const input = (change: Partial<PasswordInput> = {}): PasswordInput => ({
   title: "Mail",
+  icon: "",
   url: "https://mail.example.com/",
   username: "amina",
   password: " keep my spaces ",
@@ -66,9 +67,9 @@ describe("add, edit and delete", () => {
 
 describe("search and favorites", () => {
   const payload = [
-    input({ title: "Zebra bank", url: "https://bank.example/", username: "u1" }),
-    input({ title: "Apple", url: "", username: "Karim" }),
-    input({ title: "Forum", url: "https://talk.example/", username: "u3" }),
+    input({ title: "Zebra bank", icon: "", url: "https://bank.example/", username: "u1" }),
+    input({ title: "Apple", icon: "", url: "", username: "Karim" }),
+    input({ title: "Forum", icon: "", url: "https://talk.example/", username: "u3" }),
   ].reduce((result, item) => addPassword(item)(result), createEmptyPayload());
   const titles = (query: string, favoritesOnly = false, records = payload.passwords) =>
     findPasswords(records, query, favoritesOnly).map(({ title }) => title);

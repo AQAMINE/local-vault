@@ -1,0 +1,19 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.text {
+  flex: 1;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.value {
+  color: var(--ink-muted);
+  font-size: 14px;
+}

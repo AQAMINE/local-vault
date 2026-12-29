@@ -13,6 +13,7 @@ beforeEach(() => vi.clearAllMocks());
 
 const bank = addPassword({
   title: "Bank",
+  icon: "",
   url: "https://bank.example",
   username: "amina",
   password: "s3cret!",
@@ -101,7 +102,7 @@ test("edits, marks as favorite and deletes after confirmation", async () => {
 
 test("never turns a dangerous address or text into HTML", () => {
   const [record] = bank.passwords;
-  const evil = { ...record!, title: "<img src=x>", url: "javascript:alert(1)", notes: "<b>x</b>" };
+  const evil = { ...record!, title: "<img src=x>", icon: "", url: "javascript:alert(1)", notes: "<b>x</b>" };
   render(<Harness initial={{ ...bank, passwords: [evil] }} />);
   expect(screen.queryByRole("link")).toBeNull();
   expect(document.querySelector("img, b")).toBeNull();
@@ -115,4 +116,48 @@ test("asks before closing a form with typed text", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(onEditingChange).toHaveBeenLastCalledWith(false);
+});
+
+test("fills in a random password without showing it", () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  click("Add password");
+  click("32");
+  click("Generate");
+  const input = screen.getByLabelText<HTMLInputElement>("Password");
+  expect(input.value).toHaveLength(32);
+  expect(input.type).toBe("password");
+  const first = input.value;
+  click("Generate");
+  expect(input.value).not.toBe(first);
+
+  type("Title", "Mail");
+  const generated = input.value;
+  click("Add");
+  click("Copy password");
+  expect(onCopy).toHaveBeenLastCalledWith(generated, "Password");
+});
+
+test("picks an icon with the search, and shows it in the list", () => {
+  render(<Harness initial={bank} />);
+  expect(document.querySelector("[data-icon]")).toBeNull();
+  click("Edit");
+  click("Choose icon");
+  type("Search icons", "git code");
+  expect(screen.queryByRole("button", { name: "Netflix" })).toBeNull();
+  click("GitHub");
+  expect(screen.queryByLabelText("Search icons")).toBeNull();
+  click("Apply changes");
+  expect(document.querySelector('li [data-icon="github"]')).not.toBeNull();
+
+  click("Edit");
+  click("Choose icon");
+  click("No icon, use the first letter");
+  click("Apply changes");
+  expect(document.querySelector("[data-icon]")).toBeNull();
+});
+
+test("shows the first letter for an icon that this version does not have", () => {
+  const [record] = bank.passwords;
+  render(<Harness initial={{ ...bank, passwords: [{ ...record!, icon: "from-the-future" }] }} />);
+  expect(screen.getByText("B")).toBeDefined();
 });

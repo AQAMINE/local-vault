@@ -8,6 +8,7 @@ type Change = (payload: VaultPayload) => VaultPayload;
 function clean(input: PasswordInput): PasswordInput {
   return {
     title: input.title.trim(),
+    icon: input.icon,
     url: normalizeUrl(input.url) ?? "",
     username: input.username.trim(),
     password: input.password,

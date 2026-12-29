@@ -54,6 +54,10 @@ test("the complete workflow, from creating a vault to reopening it twice", async
   await expect(mail).toContainText("mail-secret");
   await mail.getByRole("button", { name: "Edit" }).click();
   await fill(page, { Password: "changed-secret" });
+  await click(page, "Choose icon");
+  await expect(page.getByLabel("Search icons")).toBeFocused();
+  await page.keyboard.type("outlook");
+  await click(page, "Mail");
   await click(page, "Apply changes");
 
   await openTab(page, "Credit cards");
@@ -75,6 +79,7 @@ test("the complete workflow, from creating a vault to reopening it twice", async
   await expect(page.getByRole("listitem")).toHaveCount(2);
   await mail.getByRole("button", { name: "Show password" }).click();
   await expect(mail).toContainText("changed-secret");
+  await expect(mail.locator('[data-icon="mail"]')).toBeVisible();
   await openTab(page, "Credit cards");
   await expect(card).toContainText("12/2036");
 });

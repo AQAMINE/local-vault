@@ -24,9 +24,10 @@ npm start
 This builds the application and serves it at <http://127.0.0.1:4173> with all protections on. Only
 your own computer can reach that address. Stop it with Ctrl+C.
 
-1. **Create new vault** asks for a master password of at least 12 characters. You cannot change or
-   recover it later.
-2. **Add** passwords and cards, each on their own tab. They exist only in memory until you save.
+1. **Create new vault** asks for a master password of at least 12 characters and refuses one that is
+   easy to guess. It cannot be recovered.
+2. **Add** passwords and cards, each on their own tab. **Generate** makes a random
+   password, and **Choose icon** gives an entry a logo or a symbol. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
 4. **Lock** when you finish. The vault also locks by itself when you are inactive.
@@ -37,6 +38,9 @@ your own computer can reach that address. Stop it with Ctrl+C.
 The colors are light from 07:00 to 19:00 and dark otherwise, by your computer's clock. The sun or moon
 button and **Settings** let you choose one yourself. Settings also has the two delays: for the
 automatic lock, and for clearing copied secrets.
+
+To change the master password, open **Settings** while the vault is unlocked, then save. Older copies of
+the file still open with the old password, so make a new backup and delete them.
 
 Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
 
@@ -92,11 +96,12 @@ src/
     security/
       session-manager.ts   Holds the key and the records while unlocked
       inactivity-lock.ts   Detects inactivity
+      password-strength.ts   Refuses master passwords that are easy to guess
       clipboard.ts         Copies secrets and clears them later
     preferences/
       theme.ts             Light or dark, by the time or by choice
   features/
-    passwords/             Types, validation, service, components
+    passwords/             Types, validation, service, components, icons
     credit-cards/          Types, validation, service, components
   hooks/                   Connect the core to React
   tests/                   Unit and component tests

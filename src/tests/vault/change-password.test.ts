@@ -1,0 +1,116 @@
+// @vitest-environment node
+import { expect, test } from "vitest";
+import { parseVaultFile } from "../../core/vault/vault-parser";
+import { VaultManager } from "../../core/vault/vault-manager";
+import { addPassword } from "../../features/passwords/services/password.service";
+import { OLD_VAULT_FILE, OLD_VAULT_PASSWORD } from "../fixtures/old-vault";
+
+const NEXT = "violet tractor hums at dawn";
+
+const mail = addPassword({ title: "Mail", icon: "", url: "", username: "", password: "x", notes: "" });
+
+async function load(fileText: string) {
+  const manager = new VaultManager();
+  await manager.importFile(new File([fileText], "test.vault"));
+  return manager;
+}
+
+async function openOldVault() {
+  const manager = await load(OLD_VAULT_FILE);
+  await manager.unlock(OLD_VAULT_PASSWORD);
+  return manager;
+}
+
+test("a vault from before the password check still opens, even with a weak password", async () => {
+  const manager = await openOldVault();
+  expect(manager.getSnapshot().payload?.passwords[0]).toMatchObject({
+    title: "From version 0.1",
+    icon: "",
+    password: "old-secret",
+  });
+});
+
+test("after a change and a save, only the new password opens the file", async () => {
+  const manager = await openOldVault();
+  const payload = manager.getSnapshot().payload;
+  await manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  expect(manager.getSnapshot()).toMatchObject({ isDirty: true, isPasswordChangePending: true });
+
+  const { fileText } = await manager.exportFile();
+  manager.confirmExport();
+  expect(manager.getSnapshot()).toMatchObject({ isDirty: false, isPasswordChangePending: false });
+  expect(parseVaultFile(fileText).kdf.salt).not.toBe(parseVaultFile(OLD_VAULT_FILE).kdf.salt);
+
+  const reopened = await load(fileText);
+  await expect(reopened.unlock(OLD_VAULT_PASSWORD)).rejects.toMatchObject({
+    code: "AUTHENTICATION_FAILED",
+  });
+  await reopened.unlock(NEXT);
+  expect(reopened.getSnapshot().payload).toEqual(payload);
+});
+
+test.each([
+  ["a wrong current password", "not the password", NEXT, "WRONG_PASSWORD"],
+  ["a weak new password", OLD_VAULT_PASSWORD, "Password1234!", "WEAK_PASSWORD"],
+])("%s changes nothing", async (_name, current, next, code) => {
+  const manager = await openOldVault();
+  await expect(manager.changeMasterPassword(current, next)).rejects.toMatchObject({ code });
+  expect(manager.getSnapshot()).toMatchObject({
+    status: "unlocked",
+    isBusy: false,
+    isDirty: false,
+    isPasswordChangePending: false,
+  });
+});
+
+test("the new password must be different", async () => {
+  const manager = new VaultManager();
+  await manager.create(NEXT);
+  await expect(manager.changeMasterPassword(NEXT, NEXT)).rejects.toMatchObject({
+    code: "SAME_PASSWORD",
+  });
+});
+
+test("cancelling keeps the old password and the vault open", async () => {
+  const manager = await openOldVault();
+  const changing = manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  manager.cancel();
+  await expect(changing).rejects.toMatchObject({ code: "CANCELLED" });
+  expect(manager.getSnapshot()).toMatchObject({
+    status: "unlocked",
+    isBusy: false,
+    isPasswordChangePending: false,
+  });
+});
+
+test("the automatic lock during a change keeps the old password", async () => {
+  const manager = await openOldVault();
+  manager.update(mail);
+  const changing = manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  await manager.lockKeepingDraft();
+  await expect(changing).rejects.toMatchObject({ code: "CANCELLED" });
+  await manager.unlock(OLD_VAULT_PASSWORD);
+  expect(manager.getSnapshot().payload?.passwords).toHaveLength(2);
+});
+
+test("an unsaved change survives the automatic lock, and can be given up", async () => {
+  const manager = await openOldVault();
+  await manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  await manager.lockKeepingDraft();
+  expect(manager.getSnapshot()).toMatchObject({ hasDraft: true, isPasswordChangePending: true });
+  await expect(manager.unlock(OLD_VAULT_PASSWORD)).rejects.toThrow();
+  await manager.unlock(NEXT);
+
+  await manager.lockKeepingDraft();
+  manager.discardDraft();
+  expect(manager.getSnapshot().isPasswordChangePending).toBe(false);
+  await manager.unlock(OLD_VAULT_PASSWORD);
+});
+
+test("a download made before the change does not count as saved", async () => {
+  const manager = await openOldVault();
+  await manager.exportFile();
+  await manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  manager.confirmExport();
+  expect(manager.getSnapshot()).toMatchObject({ isDirty: true, isPasswordChangePending: true });
+});

@@ -45,6 +45,11 @@ export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions
           </Button>
         </div>
       </div>
+      {vault.isPasswordChangePending && (
+        <Notice tone="warning" title="Save to finish changing the master password">
+          Until you save, {vault.fileName} still opens with the old one.
+        </Notice>
+      )}
       {vault.isExportPending && (
         <Notice tone="info" title={`Is ${vault.fileName} in your downloads?`}>
           <div className={styles.question}>

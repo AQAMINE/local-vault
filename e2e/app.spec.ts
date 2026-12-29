@@ -38,7 +38,7 @@ test("creating a vault warns, checks the password and never keeps it", async ({ 
   await page.goto("/");
   await click(page, "Create new vault");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("You cannot change or recover it later");
+  await expect(dialog).toContainText("It cannot be recovered");
 
   const fillBoth = async (first: string, second: string) => {
     await dialog.getByLabel("New master password").fill(first);
@@ -48,6 +48,15 @@ test("creating a vault warns, checks the password and never keeps it", async ({ 
   await fillBoth("short", "short");
   await expect(dialog.getByRole("alert")).toContainText("at least 12 characters");
   await expect(dialog.getByLabel("New master password")).toHaveValue("");
+  await fillBoth("password1234", "password1234");
+  await expect(dialog.getByRole("alert")).toContainText("too easy to guess");
+
+  const password = dialog.getByLabel("New master password");
+  const meter = dialog.getByRole("meter");
+  await password.fill("Password1234!");
+  await expect(meter).toHaveAttribute("aria-valuetext", "Weak");
+  await password.fill("a long master password");
+  await expect(meter).toHaveAttribute("aria-valuetext", "Strong");
   await fillBoth("a long master password", "another long password");
   await expect(dialog.getByRole("alert")).toContainText("different");
   await fillBoth("a long master password", "a long master password");

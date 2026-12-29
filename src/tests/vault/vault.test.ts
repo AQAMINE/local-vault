@@ -14,6 +14,7 @@ const NOW = "2026-01-02T03:04:05.678Z";
 const samplePassword = (title = "Example"): PasswordRecord => ({
   id: crypto.randomUUID(),
   title,
+  icon: "",
   url: "https://example.com",
   username: "someone",
   password: "pä$$ 🔑 \"quoted\"",
@@ -99,8 +100,8 @@ describe("create, export, import and unlock", () => {
     });
   });
 
-  test("rejects a short master password", async () => {
-    await expect(new VaultManager().create("short")).rejects.toMatchObject({
+  test.each(["short", "password1234"])("rejects the master password %s", async (password) => {
+    await expect(new VaultManager().create(password)).rejects.toMatchObject({
       code: "WEAK_PASSWORD",
     });
   });
@@ -203,7 +204,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":2,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":3,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });
@@ -229,6 +230,8 @@ describe("schema and migration", () => {
   test.each([
     ["a bad id", withPassword({ id: "1" })],
     ["a missing title", withPassword({ title: undefined })],
+    ["an icon that is not an id", withPassword({ icon: "<svg>" })],
+    ["a missing icon in version 2", withPassword({ icon: undefined })],
     ["huge notes", withPassword({ notes: "x".repeat(20_001) })],
     ["a bad date", withPassword({ createdAt: "yesterday" })],
     ["a CVV", withCard({ cvv: "123" })],
@@ -253,6 +256,15 @@ describe("schema and migration", () => {
     });
     expect(() => migratePayload({ schemaVersion: 1 }, {}, 2)).toThrow();
   });
+});
+
+test("adds an empty icon to the passwords of version 1", () => {
+  const { icon: _icon, ...oldRecord } = samplePassword();
+  const old = { schemaVersion: 1, passwords: [oldRecord], creditCards: [sampleCard()] };
+  const upgraded = validatePayload(migratePayload(old));
+  expect(upgraded.schemaVersion).toBe(2);
+  expect(upgraded.passwords).toEqual([{ ...oldRecord, icon: "" }]);
+  expect(upgraded.creditCards).toEqual(old.creditCards);
 });
 
 describe("saving", () => {

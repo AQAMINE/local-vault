@@ -5,7 +5,7 @@ import { VaultManager } from "../../core/vault/vault-manager";
 import { addPassword } from "../../features/passwords/services/password.service";
 
 const PASSWORD = "a long master password";
-const entry = addPassword({ title: "Mail", url: "", username: "", password: "x", notes: "" });
+const entry = addPassword({ title: "Mail", icon: "", url: "", username: "", password: "x", notes: "" });
 
 async function vaultWithUnsavedEntry() {
   const manager = new VaultManager();

@@ -1,12 +1,12 @@
 import { CryptoError, type VaultEnvelope } from "../crypto/crypto.types";
 import { createVaultKey, deriveVaultKey } from "../crypto/key-manager";
+import { checkMasterPassword } from "../security/password-strength";
 import { type EncryptedRevision, VaultSession } from "../security/session-manager";
 import { readFileText, writeToHandle } from "./vault-file-access";
 import { parseVaultFile, serializeEnvelope } from "./vault-parser";
 import { createEmptyPayload } from "./vault-schema";
 import { VaultError, type VaultPayload } from "./vault.types";
 
-export const MIN_MASTER_PASSWORD_CHARS = 12;
 const DEFAULT_FILE_NAME = "my-vault.vault";
 
 /** What the interface may see. It never includes the key. */
@@ -22,6 +22,8 @@ export interface VaultSnapshot {
   readonly canSaveInPlace: boolean;
   /** True after a download, until the user confirms that the file is there. */
   readonly isExportPending: boolean;
+  /** True while the file on disk still opens with the previous master password. */
+  readonly isPasswordChangePending: boolean;
   /** Null unless the vault is unlocked. */
   readonly payload: VaultPayload | null;
 }
@@ -55,7 +57,7 @@ export class VaultManager {
   create(masterPassword: string): Promise<void> {
     return this.#run(async (signal) => {
       this.#requireNothingToLose();
-      if (masterPassword.length < MIN_MASTER_PASSWORD_CHARS) throw new VaultError("WEAK_PASSWORD");
+      if (!checkMasterPassword(masterPassword).isStrong) throw new VaultError("WEAK_PASSWORD");
 
       const vaultKey = await createVaultKey(masterPassword, signal);
       signal.throwIfAborted();
@@ -87,6 +89,25 @@ export class VaultManager {
       signal.throwIfAborted();
       this.#session = session;
       this.#draft = null;
+    });
+  }
+
+  /**
+   * Uses a new salt and a new key from now on. The file keeps the old password
+   * until it is saved, so a failure or a lock in between loses nothing.
+   */
+  changeMasterPassword(current: string, next: string): Promise<void> {
+    return this.#run(async (signal) => {
+      const session = this.#requireSession();
+      if (!checkMasterPassword(next).isStrong) throw new VaultError("WEAK_PASSWORD");
+
+      const currentKey = await deriveVaultKey(current, session.kdf, signal);
+      if (!(await session.hasSameKey(currentKey))) throw new VaultError("WRONG_PASSWORD");
+      if (next === current) throw new VaultError("SAME_PASSWORD");
+
+      const newKey = await createVaultKey(next, signal);
+      signal.throwIfAborted();
+      session.replaceKey(newKey);
     });
   }
 
@@ -186,6 +207,13 @@ export class VaultManager {
     this.#emit();
   }
 
+  /** Stops a running operation. The vault stays as it was. */
+  cancel(): void {
+    this.#operation?.abort();
+    this.#operation = null;
+    this.#emit();
+  }
+
   /** Drops the key and the records, and stops any running operation. */
   lock(options: { discardChanges: boolean } = { discardChanges: false }): void {
     if (this.#session?.isDirty && !options.discardChanges) throw new VaultError("UNSAVED_CHANGES");
@@ -253,6 +281,9 @@ export class VaultManager {
   }
 
   #createSnapshot(): VaultSnapshot {
+    // Every master password has its own salt, so a different salt means a new password.
+    const savedSalt = this.#file?.envelope.kdf.salt;
+    const currentSalt = this.#session?.kdf.salt ?? this.#draft?.kdf.salt ?? savedSalt;
     return {
       status: this.#session ? "unlocked" : this.#file || this.#draft ? "locked" : "empty",
       fileName: this.#fileName(),
@@ -261,6 +292,7 @@ export class VaultManager {
       hasDraft: this.#draft !== null,
       canSaveInPlace: Boolean(this.#file?.handle),
       isExportPending: this.#pendingExport !== null,
+      isPasswordChangePending: savedSalt !== undefined && savedSalt !== currentSalt,
       payload: this.#session?.payload ?? null,
     };
   }
