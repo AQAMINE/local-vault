@@ -85,6 +85,9 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 - The browser test for the shortcuts pressed Ctrl on a Mac, where the application uses ⌘, so it failed
   there. The test is corrected. The application did not change.
 
+- GitHub Actions runs the type check, the unit and browser tests, the dependency check and the Docker image
+  (Intel and ARM) after every push. The browser tests run on Linux there, not on a Mac.
+
 ## Second security review (2026-12-29)
 
 We read all the code again and fixed three problems:

@@ -111,6 +111,9 @@ docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/local-vault
 | `npm run test:e2e` | Production build, then browser tests (Playwright) |
 | `npm run check:deps` | Known vulnerabilities and registry signatures of the packages |
 
+GitHub runs all of these checks after every push (`.github/workflows/tests.yml`). It also builds and starts
+the Docker image on an Intel and an ARM computer. The results are in the **Actions** tab of the repository.
+
 ## Build
 
 ```bash
