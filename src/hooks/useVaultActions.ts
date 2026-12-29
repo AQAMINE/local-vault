@@ -118,12 +118,21 @@ export function useVaultActions(options: Options) {
 
   const confirmExport = () =>
     run(async () => {
+      const { isDirty: wasDirty, canSaveInPlace } = manager.getSnapshot();
       const hadNewPassword = isPasswordChangePending();
       manager.confirmExport();
-      notifySaved(
-        "The downloaded file is now your saved vault.",
-        hadNewPassword && !isPasswordChangePending(),
-      );
+      if (!canSaveInPlace) {
+        notifySaved(
+          "The downloaded file is now your saved vault.",
+          hadNewPassword && !isPasswordChangePending(),
+        );
+      } else if (wasDirty) {
+        notify("success", "Backup done. Press Save to keep your changes and the backup date.");
+      } else {
+        // Only the date of the backup is new, so save it without asking.
+        await manager.save();
+        notify("success", "Backup done.");
+      }
     });
 
   function change(edit: (payload: VaultPayload) => VaultPayload): boolean {

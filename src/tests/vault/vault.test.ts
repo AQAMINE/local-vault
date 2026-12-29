@@ -18,6 +18,8 @@ const samplePassword = (title = "Example"): PasswordRecord => ({
   url: "https://example.com",
   username: "someone",
   password: "pä$$ 🔑 \"quoted\"",
+  passwordChangedAt: NOW,
+  history: [{ password: "before", replacedAt: NOW }],
   notes: "line 1\nline 2",
   favorite: true,
   createdAt: NOW,
@@ -119,7 +121,10 @@ describe("create, export, import and unlock", () => {
 
       manager = await openVault(fileText);
       expect(manager.getSnapshot()).toMatchObject({ status: "unlocked", isDirty: false });
-      expect(manager.getSnapshot().payload).toEqual(expected);
+      expect(manager.getSnapshot().payload).toEqual({
+        ...expected,
+        lastBackupAt: expect.any(String),
+      });
     }
     expect(manager.getSnapshot().payload?.passwords).toHaveLength(4);
     expect(nonces.size).toBe(4);
@@ -204,7 +209,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":3,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":4,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });
@@ -231,7 +236,24 @@ describe("schema and migration", () => {
     ["a bad id", withPassword({ id: "1" })],
     ["a missing title", withPassword({ title: undefined })],
     ["an icon that is not an id", withPassword({ icon: "<svg>" })],
-    ["a missing icon in version 2", withPassword({ icon: undefined })],
+    ["an unknown field in the history", withPassword({ history: [{ password: "x", hint: "y" }] })],
+    [
+      "too many old passwords",
+      withPassword({ history: Array(11).fill({ password: "x", replacedAt: NOW }) }),
+    ],
+    [
+      "one id in the list and in the trash",
+      (() => {
+        const record = samplePassword();
+        return {
+          ...createEmptyPayload(),
+          passwords: [record],
+          deletedPasswords: [{ deletedAt: NOW, record }],
+        };
+      })(),
+    ],
+    ["a bad backup date", { ...createEmptyPayload(), lastBackupAt: "today" }],
+    ["a missing icon", withPassword({ icon: undefined })],
     ["huge notes", withPassword({ notes: "x".repeat(20_001) })],
     ["a bad date", withPassword({ createdAt: "yesterday" })],
     ["a CVV", withCard({ cvv: "123" })],
@@ -258,13 +280,23 @@ describe("schema and migration", () => {
   });
 });
 
-test("adds an empty icon to the passwords of version 1", () => {
-  const { icon: _icon, ...oldRecord } = samplePassword();
-  const old = { schemaVersion: 1, passwords: [oldRecord], creditCards: [sampleCard()] };
-  const upgraded = validatePayload(migratePayload(old));
-  expect(upgraded.schemaVersion).toBe(2);
-  expect(upgraded.passwords).toEqual([{ ...oldRecord, icon: "" }]);
-  expect(upgraded.creditCards).toEqual(old.creditCards);
+test("upgrades the real content of versions 1 and 2", () => {
+  const { icon: _icon, passwordChangedAt: _changed, history: _history, ...one } = samplePassword();
+  const cards = [sampleCard()];
+  const added = { passwordChangedAt: one.updatedAt, history: [] };
+
+  const upgrade = (payload: object) => validatePayload(migratePayload(payload));
+  expect(upgrade({ schemaVersion: 1, passwords: [one], creditCards: cards })).toEqual({
+    ...createEmptyPayload(),
+    passwords: [{ ...one, icon: "", ...added }],
+    creditCards: cards,
+  });
+  const two = { ...one, icon: "github" };
+  expect(upgrade({ schemaVersion: 2, passwords: [two], creditCards: cards })).toEqual({
+    ...createEmptyPayload(),
+    passwords: [{ ...two, ...added }],
+    creditCards: cards,
+  });
 });
 
 describe("saving", () => {
@@ -327,10 +359,10 @@ describe("saving", () => {
   test("a download counts as saved only after confirmation", async () => {
     const manager = await newVault();
     await manager.exportFile();
-    expect(manager.getSnapshot()).toMatchObject({ isDirty: true, isExportPending: true });
+    expect(manager.getSnapshot()).toMatchObject({ isDirty: true, pendingExportName: "my-vault.vault" });
 
     manager.confirmExport();
-    expect(manager.getSnapshot()).toMatchObject({ isDirty: false, isExportPending: false });
+    expect(manager.getSnapshot()).toMatchObject({ isDirty: false, pendingExportName: null });
   });
 
   test("an invalid change is refused and changes nothing", async () => {

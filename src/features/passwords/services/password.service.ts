@@ -1,4 +1,5 @@
-import type { PasswordRecord, VaultPayload } from "../../../core/vault/vault.types";
+import { MAX_OLD_PASSWORDS } from "../../../core/vault/vault-schema";
+import type { OldPassword, PasswordRecord, VaultPayload } from "../../../core/vault/vault.types";
 import type { PasswordInput } from "../password.types";
 import { normalizeUrl } from "../password.validation";
 
@@ -23,34 +24,63 @@ function changeRecord(id: string, change: (record: PasswordRecord) => PasswordRe
   });
 }
 
-/** Call validatePasswordInput() first. */
-export function addPassword(input: PasswordInput): Change {
+/** Call validatePasswordInput() for each one first. */
+export function addPasswords(inputs: readonly PasswordInput[]): Change {
   const now = new Date().toISOString();
-  const record: PasswordRecord = {
-    ...clean(input),
-    id: crypto.randomUUID(),
-    favorite: false,
-    createdAt: now,
-    updatedAt: now,
-  };
-  return (payload) => ({ ...payload, passwords: [...payload.passwords, record] });
+  const records = inputs.map(
+    (input): PasswordRecord => ({
+      ...clean(input),
+      id: crypto.randomUUID(),
+      passwordChangedAt: now,
+      history: [],
+      favorite: false,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  );
+  return (payload) => ({ ...payload, passwords: [...payload.passwords, ...records] });
 }
 
-/** Keeps the id, the creation date and the favorite mark. */
+export const addPassword = (input: PasswordInput): Change => addPasswords([input]);
+
+/** Keeps the replaced password in the history of the record. */
+function replacePassword(record: PasswordRecord, password: string, now: string): PasswordRecord {
+  if (password === record.password) return record;
+  return {
+    ...record,
+    password,
+    passwordChangedAt: now,
+    history: [{ password: record.password, replacedAt: now }, ...record.history].slice(
+      0,
+      MAX_OLD_PASSWORDS,
+    ),
+  };
+}
+
+/** Keeps the id, the creation date, the favorite mark and the old password. */
 export function editPassword(id: string, input: PasswordInput): Change {
-  const updatedAt = new Date().toISOString();
-  return changeRecord(id, (record) => ({ ...record, ...clean(input), updatedAt }));
+  const now = new Date().toISOString();
+  const { password, ...others } = clean(input);
+  return changeRecord(id, (record) => ({
+    ...replacePassword(record, password, now),
+    ...others,
+    updatedAt: now,
+  }));
+}
+
+/** Uses an old password again. The current one takes its place in the history. */
+export function restoreOldPassword(id: string, old: OldPassword): Change {
+  const now = new Date().toISOString();
+  return changeRecord(id, (record) => {
+    const history = record.history.filter(
+      ({ password, replacedAt }) => password !== old.password || replacedAt !== old.replacedAt,
+    );
+    return { ...replacePassword({ ...record, history }, old.password, now), updatedAt: now };
+  });
 }
 
 export function toggleFavorite(id: string): Change {
   return changeRecord(id, (record) => ({ ...record, favorite: !record.favorite }));
-}
-
-export function deletePassword(id: string): Change {
-  return (payload) => ({
-    ...payload,
-    passwords: payload.passwords.filter((record) => record.id !== id),
-  });
 }
 
 /** Searches title, website and username. Favorites come first, then by title. */

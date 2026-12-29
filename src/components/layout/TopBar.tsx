@@ -4,13 +4,13 @@ import { classes } from "../common/classes";
 import { Icon, type IconName } from "../common/Icon";
 import styles from "./TopBar.module.css";
 
-export type Page = "passwords" | "cards";
+export type Page = "passwords" | "cards" | "health" | "trash";
 
 interface Tab {
   page: Page;
   label: string;
   icon: IconName;
-  count: number;
+  count?: number;
 }
 
 interface Props {
@@ -46,7 +46,7 @@ export function TopBar({ tabs, page, onPage, theme, onSettings, onLock }: Props)
             >
               <Icon name={tab.icon} />
               {tab.label}
-              <span className={styles.count}>{tab.count}</span>
+              {tab.count !== undefined && <span className={styles.count}>{tab.count}</span>}
             </button>
           ))}
         </nav>

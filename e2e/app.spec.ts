@@ -70,7 +70,7 @@ test("creating a vault warns, checks the password and never keeps it", async ({ 
 test("nothing is cut off on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await createVault(page);
-  for (const tab of ["Passwords", "Credit cards"]) {
+  for (const tab of ["Passwords", "Credit cards", "Health", "Trash"]) {
     await page.getByRole("navigation").getByRole("button", { name: tab }).click();
     const hidden = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

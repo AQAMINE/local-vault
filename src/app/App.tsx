@@ -10,6 +10,8 @@ import { UnlockDialog } from "../components/vault/UnlockDialog";
 import { VaultToolbar } from "../components/vault/VaultToolbar";
 import { CardSection } from "../features/credit-cards/components/CardSection";
 import { PasswordSection } from "../features/passwords/components/PasswordSection";
+import { HealthSection } from "../features/health/components/HealthSection";
+import { TrashSection } from "../features/trash/components/TrashSection";
 import { useInactivityLock } from "../hooks/useInactivityLock";
 import { useSecretClipboard } from "../hooks/useSecretClipboard";
 import { useTheme } from "../hooks/useTheme";
@@ -147,6 +149,8 @@ export function App() {
                   icon: "credit-card",
                   count: payload.creditCards.length,
                 },
+                { page: "health", label: "Health", icon: "heart-pulse" },
+                { page: "trash", label: "Trash", icon: "trash-2" },
               ]
             : []
         }
@@ -161,10 +165,11 @@ export function App() {
         {payload ? (
           <>
             <VaultToolbar vault={vault} actions={actions} />
-            {page === "passwords" ? (
-              <PasswordSection records={payload.passwords} {...section} />
-            ) : (
-              <CardSection records={payload.creditCards} {...section} />
+            {page === "passwords" && <PasswordSection records={payload.passwords} {...section} />}
+            {page === "cards" && <CardSection records={payload.creditCards} {...section} />}
+            {page === "health" && <HealthSection records={payload.passwords} {...section} />}
+            {page === "trash" && (
+              <TrashSection payload={payload} onChange={actions.change} onNotify={notify} />
             )}
           </>
         ) : (

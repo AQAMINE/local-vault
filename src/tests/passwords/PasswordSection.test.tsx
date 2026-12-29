@@ -81,7 +81,7 @@ test("copies only when asked", () => {
   ]);
 });
 
-test("edits, marks as favorite and deletes after confirmation", async () => {
+test("edits, marks as favorite and deletes", () => {
   render(<Harness initial={bank} />);
   click("Edit");
   type("Title", "New bank");
@@ -92,12 +92,8 @@ test("edits, marks as favorite and deletes after confirmation", async () => {
   expect(item.getByRole("button", { name: "Favorite", pressed: true })).toBeDefined();
 
   click("Delete");
-  click("Cancel");
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(screen.queryAllByRole("listitem")).toHaveLength(1);
-  click("Delete");
-  click("Delete password");
-  await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(0));
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(onNotify).toHaveBeenLastCalledWith("success", expect.stringContaining("trash"));
 });
 
 test("never turns a dangerous address or text into HTML", () => {
@@ -160,4 +156,18 @@ test("shows the first letter for an icon that this version does not have", () =>
   const [record] = bank.passwords;
   render(<Harness initial={{ ...bank, passwords: [{ ...record!, icon: "from-the-future" }] }} />);
   expect(screen.getByText("B")).toBeDefined();
+});
+
+test("shows an old password only on request, and can use it again", () => {
+  render(<Harness initial={bank} />);
+  click("Edit");
+  type("Password", "changed!");
+  click("Apply changes");
+  expect(document.body.innerHTML).not.toMatch(/s3cret!|changed!/);
+  fireEvent.click(screen.getByText("Old passwords (1)"));
+  click("Show old password");
+  expect(screen.getByText("s3cret!")).toBeDefined();
+  click("Use this password again");
+  click("Copy password");
+  expect(onCopy).toHaveBeenLastCalledWith("s3cret!", "Password");
 });

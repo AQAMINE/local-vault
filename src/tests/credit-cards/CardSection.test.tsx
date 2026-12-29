@@ -74,7 +74,7 @@ test("copies the plain digits only when asked", () => {
   expect(onCopy.mock.calls).toEqual([["4111111111111111", "Card number"]]);
 });
 
-test("edits, and deletes after confirmation", async () => {
+test("edits, and deletes", () => {
   render(<Harness initial={oneCard} />);
   click("Edit");
   type("Name on card", "Amina B");
@@ -82,12 +82,8 @@ test("edits, and deletes after confirmation", async () => {
   expect(screen.getByRole("listitem", { name: "Amina B, ending in 1111" })).toBeDefined();
 
   click("Delete");
-  click("Cancel");
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(screen.queryAllByRole("listitem")).toHaveLength(1);
-  click("Delete");
-  click("Delete card");
-  await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(0));
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(onNotify).toHaveBeenLastCalledWith("success", expect.stringContaining("trash"));
 });
 
 test("has no field for a CVV or PIN", () => {

@@ -2,6 +2,7 @@ import type { KdfConfig, VaultEnvelope, VaultKey } from "../crypto/crypto.types"
 import { decryptEnvelope, encryptPayload } from "../crypto/encryption.service";
 import { decodePayload, encodePayload } from "../vault/vault-parser";
 import { validatePayload } from "../vault/vault-schema";
+import { removeExpired } from "../vault/vault-trash";
 import type { VaultPayload } from "../vault/vault.types";
 
 export interface EncryptedRevision {
@@ -32,7 +33,7 @@ export class VaultSession {
   ): Promise<VaultSession> {
     const bytes = await decryptEnvelope(vaultKey.key, envelope);
     try {
-      return new VaultSession(vaultKey, decodePayload(bytes), isSaved);
+      return new VaultSession(vaultKey, removeExpired(decodePayload(bytes)), isSaved);
     } finally {
       bytes.fill(0);
     }
@@ -74,10 +75,15 @@ export class VaultSession {
     this.#revision++;
   }
 
-  /** Encrypts everything, then decrypts the result to prove it can be opened again. */
-  async encrypt(): Promise<EncryptedRevision> {
+  /**
+   * Encrypts everything, then decrypts the result to prove it can be opened again.
+   * A backup date is written to the result only, until recordBackup() confirms it.
+   */
+  async encrypt(backupAt?: string): Promise<EncryptedRevision> {
     const revision = this.#revision;
-    const bytes = encodePayload(this.#payload);
+    const bytes = encodePayload(
+      backupAt ? { ...this.#payload, lastBackupAt: backupAt } : this.#payload,
+    );
     try {
       const envelope = await encryptPayload(this.#vaultKey, bytes);
       const check = await decryptEnvelope(this.#vaultKey.key, envelope);
@@ -89,6 +95,12 @@ export class VaultSession {
     } finally {
       bytes.fill(0);
     }
+  }
+
+  /** The opened file does not have the new date yet, unless the backup is that file. */
+  recordBackup(backupAt: string, isInFile: boolean): void {
+    this.#payload = { ...this.#payload, lastBackupAt: backupAt };
+    if (!isInFile) this.#revision++;
   }
 
   /** Changes made after this revision was encrypted stay unsaved. */

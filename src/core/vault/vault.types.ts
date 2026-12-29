@@ -1,3 +1,9 @@
+/** A password that was replaced, kept in case the change was a mistake. */
+export interface OldPassword {
+  readonly password: string;
+  readonly replacedAt: string;
+}
+
 export interface PasswordRecord {
   readonly id: string;
   readonly title: string;
@@ -6,6 +12,10 @@ export interface PasswordRecord {
   readonly url: string;
   readonly username: string;
   readonly password: string;
+  /** When the password itself changed, not the other fields. */
+  readonly passwordChangedAt: string;
+  /** The newest first. */
+  readonly history: readonly OldPassword[];
   readonly notes: string;
   readonly favorite: boolean;
   readonly createdAt: string;
@@ -23,11 +33,22 @@ export interface CreditCardRecord {
   readonly updatedAt: string;
 }
 
+/** A record in the trash. */
+export interface Deleted<T> {
+  readonly deletedAt: string;
+  readonly record: T;
+}
+
 /** The decrypted content of a vault. */
 export interface VaultPayload {
-  readonly schemaVersion: 2;
+  readonly schemaVersion: 3;
   readonly passwords: readonly PasswordRecord[];
   readonly creditCards: readonly CreditCardRecord[];
+  /** The newest first. */
+  readonly deletedPasswords: readonly Deleted<PasswordRecord>[];
+  readonly deletedCards: readonly Deleted<CreditCardRecord>[];
+  /** When the user last confirmed that a copy is in a safe place. */
+  readonly lastBackupAt: string | null;
 }
 
 const ERROR_MESSAGES = {

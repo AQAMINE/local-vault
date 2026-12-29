@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { IconButton } from "../../../components/common/Button";
-import type { PasswordRecord } from "../../../core/vault/vault.types";
+import type { OldPassword, PasswordRecord } from "../../../core/vault/vault.types";
 import { normalizeUrl } from "../password.validation";
+import { PasswordHistory } from "./PasswordHistory";
 import { PasswordIcon } from "./PasswordIcon";
 import styles from "./PasswordSection.module.css";
 
@@ -11,9 +12,11 @@ interface Props {
   onToggleFavorite: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onRestore: (old: OldPassword) => void;
 }
 
-export function PasswordItem({ record, onCopy, onToggleFavorite, onEdit, onDelete }: Props) {
+export function PasswordItem(props: Props) {
+  const { record, onCopy, onToggleFavorite, onEdit, onDelete, onRestore } = props;
   const [isVisible, setIsVisible] = useState(false);
   // Checked again here, because the address may come from an imported file.
   const link = record.url && normalizeUrl(record.url);
@@ -71,6 +74,9 @@ export function PasswordItem({ record, onCopy, onToggleFavorite, onEdit, onDelet
           <summary>Notes</summary>
           <p>{record.notes}</p>
         </details>
+      )}
+      {record.history.length > 0 && (
+        <PasswordHistory history={record.history} onCopy={onCopy} onRestore={onRestore} />
       )}
     </li>
   );

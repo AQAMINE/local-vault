@@ -26,7 +26,7 @@ your own computer can reach that address. Stop it with Ctrl+C.
 
 1. **Create new vault** asks for a master password of at least 12 characters and refuses one that is
    easy to guess. It cannot be recovered.
-2. **Add** passwords and cards, each on their own tab. **Generate** makes a random
+2. **Add** passwords and cards, each on their own tab, or **Import** your passwords from a browser. **Generate** makes a random
    password, and **Choose icon** gives an entry a logo or a symbol. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
@@ -42,7 +42,21 @@ automatic lock, and for clearing copied secrets.
 To change the master password, open **Settings** while the vault is unlocked, then save. Older copies of
 the file still open with the old password, so make a new backup and delete them.
 
-Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
+Keep a backup of the `.vault` file. Without the file or the master password, the data is gone. The
+application reminds you if you have no backup after a day, or if the last one is over 30 days old and
+something changed since. **Export a copy** makes one: keep it on another device, such as a USB key.
+
+### Import from a browser
+
+**Import** reads the CSV file that Chrome, Edge, Firefox or Safari makes. It skips passwords that are
+already in the vault. That file is not encrypted: save the vault, then delete the file and empty the
+trash of your computer.
+
+### Health, trash and old passwords
+
+- **Health** lists passwords that are weak, used more than once, or not changed for a year.
+- **Trash** keeps deleted passwords and cards for 30 days. You can restore them, or delete them forever.
+- Each password keeps its last 10 old values, under **Old passwords**.
 
 ## Develop
 
@@ -90,6 +104,8 @@ src/
       vault.types.ts       Record types and safe errors
       vault-schema.ts      Checks the decrypted records
       vault-migration.ts   Upgrades older versions
+      vault-trash.ts       Delete, restore, and remove after 30 days
+      vault-backup.ts      Decides when to remind about a backup
       vault-parser.ts      File text to envelope, and payload to bytes
       vault-file-access.ts   Open, save and download files
       vault-manager.ts     Create, import, unlock, save, export, lock
@@ -103,6 +119,9 @@ src/
   features/
     passwords/             Types, validation, service, components, icons
     credit-cards/          Types, validation, service, components
+    import/                Reads password files from browsers
+    health/                Weak, reused and old passwords
+    trash/                 Deleted passwords and cards
   hooks/                   Connect the core to React
   tests/                   Unit and component tests
 e2e/                       Browser tests on the production build

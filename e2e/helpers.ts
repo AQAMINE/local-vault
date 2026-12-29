@@ -14,7 +14,7 @@ export async function fill(page: Page, values: Record<string, string>) {
   }
 }
 
-export const openTab = (page: Page, name: "Passwords" | "Credit cards") =>
+export const openTab = (page: Page, name: "Passwords" | "Credit cards" | "Health" | "Trash") =>
   page.getByRole("navigation").getByRole("button", { name }).click();
 
 export async function createVault(page: Page) {

@@ -60,10 +60,26 @@ analytics. This document says how it protects the data, and what it cannot prote
 Only one setting, and only after you choose a theme yourself: `local-vault-theme`, with the value `light`
 or `dark`. Choosing Auto removes it. Nothing about the vault is ever put in browser storage.
 
+## Imported password files
+
+A CSV file from a browser holds every password as readable text. The application reads it in memory only,
+but cannot delete it from your disk. Delete it yourself after saving, also from the trash, from
+backups and from synced folders.
+
+## Trash and old passwords
+
+Deleting an entry moves it to the trash, and changing a password keeps the old one (the last 10). Both
+stay in the encrypted file. Trash older than 30 days is removed when the vault is opened, and
+leaves the file at the next save. To remove a secret now, delete it from the trash and save. Old copies
+of the file still have it.
+
+The date of the last backup is also in the encrypted part. It means only that you confirmed the copy: the
+application cannot check that the copy still exists.
+
 ## Icons
 
 The logos and symbols are part of the application. Nothing is downloaded, so no website learns which
-services you use. The choice is encrypted with the rest of the entry.
+services you use. At an import, the icon is chosen from the address, on your computer. The choice is encrypted with the rest of the entry.
 
 ## Automatic lock
 

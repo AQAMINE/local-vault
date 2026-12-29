@@ -3,7 +3,12 @@ import { expect, test } from "vitest";
 import { parseVaultFile } from "../../core/vault/vault-parser";
 import { VaultManager } from "../../core/vault/vault-manager";
 import { addPassword } from "../../features/passwords/services/password.service";
-import { OLD_VAULT_FILE, OLD_VAULT_PASSWORD } from "../fixtures/old-vault";
+import {
+  OLD_VAULT_2_FILE,
+  OLD_VAULT_2_PASSWORD,
+  OLD_VAULT_FILE,
+  OLD_VAULT_PASSWORD,
+} from "../fixtures/old-vault";
 
 const NEXT = "violet tractor hums at dawn";
 
@@ -30,6 +35,21 @@ test("a vault from before the password check still opens, even with a weak passw
   });
 });
 
+test("a vault with content version 2 still opens", async () => {
+  const manager = await load(OLD_VAULT_2_FILE);
+  await manager.unlock(OLD_VAULT_2_PASSWORD);
+  expect(manager.getSnapshot()).toMatchObject({
+    isDirty: false,
+    payload: {
+      schemaVersion: 3,
+      passwords: [{ title: "From version 0.2", icon: "github", password: "old-secret" }],
+      creditCards: [{ holderName: "Test Holder" }],
+      deletedPasswords: [],
+      lastBackupAt: null,
+    },
+  });
+});
+
 test("after a change and a save, only the new password opens the file", async () => {
   const manager = await openOldVault();
   const payload = manager.getSnapshot().payload;
@@ -46,7 +66,10 @@ test("after a change and a save, only the new password opens the file", async ()
     code: "AUTHENTICATION_FAILED",
   });
   await reopened.unlock(NEXT);
-  expect(reopened.getSnapshot().payload).toEqual(payload);
+  expect(reopened.getSnapshot().payload).toEqual({
+    ...payload,
+    lastBackupAt: expect.any(String),
+  });
 });
 
 test.each([

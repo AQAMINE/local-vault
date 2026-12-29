@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { backupReminder } from "../../core/vault/vault-backup";
 import { canEditInPlace } from "../../core/vault/vault-file-access";
 import type { VaultSnapshot } from "../../core/vault/vault-manager";
 import type { VaultActions } from "../../hooks/useVaultActions";
@@ -9,7 +11,10 @@ import { OpenFileButton } from "./OpenFileButton";
 import styles from "./VaultToolbar.module.css";
 
 export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions: VaultActions }) {
-  const { isBusy, isDirty } = vault;
+  const { isBusy, isDirty, payload } = vault;
+  const [isReminderHidden, setIsReminderHidden] = useState(false);
+  const reminder =
+    payload && !isReminderHidden && !vault.pendingExportName ? backupReminder(payload) : null;
   return (
     <>
       <div role="toolbar" aria-label="Vault actions" className={styles.toolbar}>
@@ -50,10 +55,32 @@ export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions
           Until you save, {vault.fileName} still opens with the old one.
         </Notice>
       )}
-      {vault.isExportPending && (
-        <Notice tone="info" title={`Is ${vault.fileName} in your downloads?`}>
+      {reminder && (
+        <Notice
+          tone="warning"
+          title={reminder === "never" ? "You have no backup yet" : "Your last backup is old"}
+        >
           <div className={styles.question}>
-            <span>The browser does not tell this page whether the download worked.</span>
+            <span>
+              If you lose this file, everything in it is gone. Export a copy and keep it somewhere
+              else, such as a USB key.
+            </span>
+            <div className={styles.buttons}>
+              <Button onClick={() => setIsReminderHidden(true)}>Not now</Button>
+              <Button icon="download" disabled={isBusy} onClick={actions.exportCopy}>
+                Make a backup
+              </Button>
+            </div>
+          </div>
+        </Notice>
+      )}
+      {vault.pendingExportName && (
+        <Notice tone="info" title={`Is ${vault.pendingExportName} in your downloads?`}>
+          <div className={styles.question}>
+            <span>
+              The browser does not tell this page whether the download worked. Move the file to a
+              safe place.
+            </span>
             <Button icon="circle-check" onClick={actions.confirmExport}>
               The file is there
             </Button>

@@ -6,12 +6,16 @@ interface Props {
   icon: IconName;
   variant?: "primary" | "plain";
   disabled?: boolean;
+  /** The file type, for example ".vault". */
+  accept?: string;
+  label?: string;
   onFile: (file: File) => void;
   children: ReactNode;
 }
 
 /** Opens a copy of a file. This works in every browser. */
-export function OpenFileButton({ icon, variant = "plain", disabled, onFile, children }: Props) {
+export function OpenFileButton(props: Props) {
+  const { icon, variant = "plain", disabled, onFile, children } = props;
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -26,8 +30,8 @@ export function OpenFileButton({ icon, variant = "plain", disabled, onFile, chil
       <input
         ref={input}
         type="file"
-        accept=".vault"
-        aria-label="Vault file"
+        accept={props.accept ?? ".vault"}
+        aria-label={props.label ?? "Vault file"}
         hidden
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];

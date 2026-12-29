@@ -66,7 +66,12 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 - Icon picker with a search box for passwords. The content of a vault is now at version 2, which adds the
   icon. Older vaults are upgraded when they are opened, and written as version 2 at the next save.
   After that, an older copy of the application refuses them. 212 unit tests and 20 browser tests
-  pass on Linux. They still have to be run on the Mac.
+  pass on Linux.
+- Password health page, import from a browser's CSV file, trash, old passwords, and a backup reminder. The
+  content of a vault is now at version 3. `change-password.test.ts` opens real files of versions 1 and 2.
+  After the next save, an older copy of the application refuses the file. Deleting no longer asks first,
+  because the trash can undo it. 247 unit tests and 23 browser tests pass on Linux. They still have to be
+  run on the Mac. The import was tested with files we wrote in each browser's layout, not with a real export.
 
 ## Differences from the suggested structure
 

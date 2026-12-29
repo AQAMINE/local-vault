@@ -25,13 +25,6 @@ export function editCard(id: string, details: CardDetails): Change {
   });
 }
 
-export function deleteCard(id: string): Change {
-  return (payload) => ({
-    ...payload,
-    creditCards: payload.creditCards.filter((record) => record.id !== id),
-  });
-}
-
 export const lastFour = (cardNumber: string) => cardNumber.slice(-4);
 
 /** The mask has a fixed length, so it shows only the last four digits. */

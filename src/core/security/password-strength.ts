@@ -6,6 +6,9 @@ export const MIN_MASTER_PASSWORD_CHARS = 12;
 /** Needs more than 10,000,000,000 guesses: enough only because Argon2id makes each one slow. */
 const STRONG_SCORE = 4;
 
+/** Websites can limit the number of guesses, so their passwords need a little less. */
+const ACCEPTABLE_SCORE = 3;
+
 /** Words that an attacker would try first against this application. */
 const OBVIOUS_WORDS = ["local", "vault", "master"];
 
@@ -53,3 +56,7 @@ export function checkMasterPassword(password: string): MasterPasswordCheck {
     advice: ADVICE[feedback.warning ?? ""] ?? "Use four or more words that do not belong together.",
   };
 }
+
+/** For the passwords of websites. */
+export const isWeakPassword = (password: string): boolean =>
+  estimate(password).score < ACCEPTABLE_SCORE;

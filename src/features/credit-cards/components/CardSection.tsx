@@ -4,10 +4,10 @@ import { EmptyState } from "../../../components/common/EmptyState";
 import { Icon } from "../../../components/common/Icon";
 import { SearchField } from "../../../components/common/SearchField";
 import type { Notify } from "../../../components/common/Toast";
-import { useConfirm } from "../../../components/common/useConfirm";
+import { deleteRecord } from "../../../core/vault/vault-trash";
 import type { CreditCardRecord, VaultPayload } from "../../../core/vault/vault.types";
 import type { CardDetails } from "../card.types";
-import { addCard, deleteCard, editCard, findCards, lastFour } from "../services/card.service";
+import { addCard, editCard, findCards } from "../services/card.service";
 import { CardForm } from "./CardForm";
 import { CardItem } from "./CardItem";
 import styles from "./CardSection.module.css";
@@ -26,7 +26,6 @@ export function CardSection({ records, onChange, onCopy, onNotify, onEditingChan
   const [query, setQuery] = useState("");
   /** The id being edited, "new" for a new card, or null. */
   const [editing, setEditing] = useState<string | null>(null);
-  const [confirm, confirmDialog] = useConfirm();
 
   const isEditing = editing !== null;
   useEffect(() => {
@@ -43,15 +42,8 @@ export function CardSection({ records, onChange, onCopy, onNotify, onEditingChan
     onNotify("success", `${edited ? "Card updated" : "Card added"}. Save the vault to keep it.`);
   }
 
-  async function remove(record: CreditCardRecord) {
-    const isConfirmed = await confirm({
-      title: "Delete this card?",
-      text: `The card of ${record.holderName} ending in ${lastFour(record.cardNumber)} will be removed from the vault.`,
-      action: "Delete card",
-    });
-    if (isConfirmed && onChange(deleteCard(record.id))) {
-      onNotify("success", "Card deleted. Save the vault to make it final.");
-    }
+  function remove(id: string) {
+    if (onChange(deleteRecord(id))) onNotify("success", "Card moved to the trash.");
   }
 
   return (
@@ -79,7 +71,7 @@ export function CardSection({ records, onChange, onCopy, onNotify, onEditingChan
                 record={record}
                 onCopy={onCopy}
                 onEdit={() => setEditing(record.id)}
-                onDelete={() => void remove(record)}
+                onDelete={() => remove(record.id)}
               />
             ))}
           </ul>
@@ -94,7 +86,6 @@ export function CardSection({ records, onChange, onCopy, onNotify, onEditingChan
       {isEditing && (
         <CardForm record={edited} onSubmit={submit} onCancel={() => setEditing(null)} />
       )}
-      {confirmDialog}
     </section>
   );
 }
