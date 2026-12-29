@@ -79,6 +79,12 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   the application refuses the file. No package was added. 272 unit tests and 27 browser tests pass on
   Linux. They still have to be run on the Mac.
 
+- Docker image: nginx 1.30 as a normal user, on a read-only file system, with the headers made from
+  `security-headers.ts` at the build. The 27 browser tests also pass against the container on Linux (Intel).
+  The ARM image was built, but not started. Docker on the Mac is not tested yet.
+- The browser test for the shortcuts pressed Ctrl on a Mac, where the application uses ⌘, so it failed
+  there. The test is corrected. The application did not change.
+
 ## Second security review (2026-12-29)
 
 We read all the code again and fixed three problems:

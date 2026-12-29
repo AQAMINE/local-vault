@@ -166,7 +166,7 @@ test("keyboard shortcuts search, save and lock", async ({ page }) => {
   await createVault(page);
   await addPassword(page, "Mail");
   await openTab(page, "Trash");
-  await page.keyboard.press("Control+k");
+  await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("searchbox", { name: "Search passwords" })).toBeFocused();
   await page.keyboard.type("mai");
   await expect(page.getByRole("listitem")).toHaveCount(1);
@@ -175,7 +175,7 @@ test("keyboard shortcuts search, save and lock", async ({ page }) => {
     window.showSaveFilePicker = async () =>
       (await navigator.storage.getDirectory()).getFileHandle("keys.vault", { create: true });
   });
-  await page.keyboard.press("Control+s");
+  await page.keyboard.press("ControlOrMeta+s");
   await expectState(page, "All changes saved");
   await page.keyboard.press("Alt+l");
   await expectLocked(page);

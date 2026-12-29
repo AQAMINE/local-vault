@@ -76,6 +76,31 @@ They work while the vault is unlocked and no window of the application is open.
 - **Trash** keeps deleted passwords, cards and notes for 30 days. You can restore them, or delete them forever.
 - Each password keeps its last 10 old values, under **Old passwords**.
 
+## Run with Docker
+
+You need only Docker, not Node.js. In this folder:
+
+```bash
+docker compose up --build -d
+```
+
+Then open <http://127.0.0.1:8080>. Only your own computer can reach it. Stop it with
+`docker compose down`. To update nginx and Node.js too, run `docker compose build --pull` first.
+
+- **Your vault is not in the container.** The container only serves the application. The `.vault` file
+  stays where you save it, so you can delete the container without losing anything.
+- **Any other address needs HTTPS.** Browsers allow the encryption only over HTTPS or on your own
+  computer, so `http://192.168.1.10:8080` does not work. On a server, put a reverse proxy with a
+  certificate in front of port 8080, and let it pass the security headers on unchanged.
+- The container runs without administrator rights and on a read-only file system. It sends the same
+  security headers as `npm start` and keeps no record of visits.
+
+To build one image for both Intel/AMD and ARM computers and send it to a registry:
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/local-vault:1.0 --push .
+```
+
 ## Develop
 
 | Command | What it does |
@@ -100,6 +125,8 @@ work over plain HTTP, except on your own computer.
 
 ```
 security-headers.ts        Content security policy and HTTP headers
+Dockerfile, compose.yaml   Build and run the container
+docker/                    nginx settings, and the script that gives them the headers
 src/
   main.tsx                 Starts React
   app/App.tsx              Puts the screens and windows together

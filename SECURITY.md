@@ -103,14 +103,14 @@ again. They are lost if the page is closed or reloaded. Text in a form that is s
 ## Content security policy
 
 The built application contains a policy that allows only its own scripts, styles, images and font, and no network
-connections, forms, frames or inline code. `npm start` also sends the headers in
+connections, forms, frames or inline code. `npm start` and the Docker image also send the headers in
 `security-headers.ts`. If you host the files on another server, configure the same headers there:
 the policy in the page cannot block framing and does not cover the Argon2id worker.
 
 The headers include `'wasm-unsafe-eval'`, because the worker needs it to start WebAssembly. It does
 not allow JavaScript `eval()`, and the policy in the page itself does not include it.
 
-**Use `npm start` for real data.** The development server (`npm run dev`) has no such policy.
+**Use `npm start` or Docker for real data.** The development server (`npm run dev`) has no such policy.
 
 ## What this cannot protect against
 
@@ -119,7 +119,8 @@ not allow JavaScript `eval()`, and the policy in the page itself does not includ
   profile without extensions for the vault.
 - **Developer tools:** anyone at the unlocked page can read the decrypted records.
 - **A malicious update:** whoever can change the application's files or its dependencies can steal the
-  master password. Use a copy you built yourself, and review updates.
+  master password. Use a copy you built yourself, and review updates. The same is true for a Docker image,
+  and for a shared site: everyone who uses it trusts the person who runs it.
 - **Cross-site scripting (XSS):** the policy and React's escaping make it hard, but code running in
   the page would have full access while the vault is unlocked.
 - **A weak or forgotten master password:** someone with the file can try passwords offline, and there
