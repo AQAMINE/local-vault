@@ -1,5 +1,6 @@
 import { classes } from "../../../components/common/classes";
 import { Icon } from "../../../components/common/Icon";
+import { useTexts } from "../../../i18n/LanguageProvider";
 import styles from "./BankCard.module.css";
 import { CardArt } from "./CardArt";
 
@@ -15,8 +16,9 @@ interface Props {
 
 /** Looks like a real payment card, in the real proportions. */
 export function BankCard({ number, holderName, expiry, brand, art, isExpired = false }: Props) {
+  const t = useTexts();
   return (
-    <div className={classes(styles.card, isExpired && styles.expired)}>
+    <div dir="ltr" className={classes(styles.card, isExpired && styles.expired)}>
       <CardArt variant={art} />
       <div className={styles.top}>
         <span className={styles.brand}>{brand}</span>
@@ -30,7 +32,7 @@ export function BankCard({ number, holderName, expiry, brand, art, isExpired = f
           stroke="#a9853a"
         />
       </svg>
-      {isExpired && <span className={styles.badge}>Expired</span>}
+      {isExpired && <span className={styles.badge}>{t.cards.expired}</span>}
       <div className={styles.plate}>
         <code className={styles.number}>{number}</code>
         <span className={styles.holder}>{holderName}</span>

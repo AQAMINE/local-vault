@@ -57,13 +57,42 @@ analytics. This document says how it protects the data, and what it cannot prote
 
 ## What the browser stores
 
-Only one setting, and only after you choose a theme yourself: `local-vault-theme`, with the value `light`
-or `dark`. Choosing Auto removes it. Nothing about the vault is ever put in browser storage.
+Only two settings, and only after you choose them yourself: `local-vault-theme` (`light` or `dark`) and
+`local-vault-language` (`en`, `fr` or `ar`). Choosing the Auto theme removes the first. Nothing about the vault is ever put in browser storage.
+
+## Imported password files
+
+A CSV file from a browser holds every password as readable text. The application reads it in memory only,
+but cannot delete it from your disk. Delete it yourself after saving, also from the trash, from
+backups and from synced folders.
+
+## Trash and old passwords
+
+Deleting an entry moves it to the trash, and changing a password keeps the old one (the last 10). Both
+stay in the encrypted file. Trash older than 30 days is removed when the vault is opened, and
+leaves the file at the next save. To remove a secret now, delete it from the trash and save. Old copies
+of the file still have it.
+
+The date of the last backup is also in the encrypted part. It means only that you confirmed the copy: the
+application cannot check that the copy still exists.
 
 ## Icons
 
 The logos and symbols are part of the application. Nothing is downloaded, so no website learns which
-services you use. The choice is encrypted with the rest of the entry.
+services you use. At an import, the icon is chosen from the address, on your computer. The choice is encrypted with the rest of the entry.
+
+## Notes
+
+The text of a secure note is hidden until you show it. Search does not look at it, because a match would
+reveal part of it. The titles and the tags are visible while the vault is unlocked, so do not put a
+secret there. Everything is encrypted in the file.
+
+## Features of the browser itself
+
+- **Translation:** the page asks the browser not to translate it, because a translation service could
+  receive the text on the screen. Do not start a translation by hand. Use the language setting.
+- **Password manager:** the browser may offer to save the master password. Refuse, because it would then
+  be stored outside this application.
 
 ## Automatic lock
 
@@ -74,14 +103,14 @@ again. They are lost if the page is closed or reloaded. Text in a form that is s
 ## Content security policy
 
 The built application contains a policy that allows only its own scripts, styles, images and font, and no network
-connections, forms, frames or inline code. `npm start` also sends the headers in
+connections, forms, frames or inline code. `npm start` and the Docker image also send the headers in
 `security-headers.ts`. If you host the files on another server, configure the same headers there:
 the policy in the page cannot block framing and does not cover the Argon2id worker.
 
 The headers include `'wasm-unsafe-eval'`, because the worker needs it to start WebAssembly. It does
 not allow JavaScript `eval()`, and the policy in the page itself does not include it.
 
-**Use `npm start` for real data.** The development server (`npm run dev`) has no such policy.
+**Use `npm start` or Docker for real data.** The development server (`npm run dev`) has no such policy.
 
 ## What this cannot protect against
 
@@ -90,7 +119,8 @@ not allow JavaScript `eval()`, and the policy in the page itself does not includ
   profile without extensions for the vault.
 - **Developer tools:** anyone at the unlocked page can read the decrypted records.
 - **A malicious update:** whoever can change the application's files or its dependencies can steal the
-  master password. Use a copy you built yourself, and review updates.
+  master password. Use a copy you built yourself, and review updates. The same is true for a Docker image,
+  and for a shared site: everyone who uses it trusts the person who runs it.
 - **Cross-site scripting (XSS):** the policy and React's escaping make it hard, but code running in
   the page would have full access while the vault is unlocked.
 - **A weak or forgotten master password:** someone with the file can try passwords offline, and there
@@ -105,8 +135,10 @@ For these reasons the application does not claim to be "zero-knowledge".
   import and export.
 - The browser asks for permission before the first write to an opened file. There is no automatic
   saving.
+- The application refuses a change that would make the vault larger than the 10 MB it can save.
 - A page cannot see whether a download succeeded, so it asks you to confirm.
-- The clipboard can be cleared only while the page has focus. Clipboard history tools may keep a copy.
+- The clipboard can be cleared only while the page has focus. Firefox and Safari also ask for a click or a
+  key press in the page. A message tells you when clearing waits for that. Clipboard history tools may keep a copy.
 
 ## Checking the dependencies
 

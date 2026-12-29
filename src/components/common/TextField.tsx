@@ -5,6 +5,8 @@ import {
   useId,
   useState,
 } from "react";
+import type { FieldError } from "../../i18n/en";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { IconButton } from "./Button";
 import styles from "./Form.module.css";
 import { Icon, type IconName } from "./Icon";
@@ -14,18 +16,22 @@ interface FieldProps {
   label: string;
   icon?: IconName;
   hint?: string;
-  error?: string | undefined;
+  error?: FieldError | undefined;
 }
 
 type InputProps = FieldProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type"> & {
     /** Hides the text and adds a button to show it. */
     isSecret?: boolean;
+    /** For addresses, names and codes, which are read from left to right in every language. */
+    isLtr?: boolean;
     ref?: Ref<HTMLInputElement>;
   };
 
 /** An input with its label, icon, hint and error message. */
-export function TextField({ label, icon, hint, error, isSecret = false, ...rest }: InputProps) {
+export function TextField(props: InputProps) {
+  const { label, icon, hint, error, isSecret = false, isLtr = isSecret, ...rest } = props;
+  const t = useTexts();
   const id = useId();
   const [isVisible, setIsVisible] = useState(!isSecret);
   return (
@@ -37,6 +43,7 @@ export function TextField({ label, icon, hint, error, isSecret = false, ...rest 
         {icon && <Icon name={icon} />}
         <input
           id={id}
+          dir={isLtr ? "ltr" : undefined}
           type={isVisible ? "text" : "password"}
           className={styles.input}
           autoComplete="off"
@@ -48,7 +55,7 @@ export function TextField({ label, icon, hint, error, isSecret = false, ...rest 
         {isSecret && (
           <IconButton
             icon={isVisible ? "eye-off" : "eye"}
-            label={isVisible ? "Hide text" : "Show text"}
+            label={isVisible ? t.common.hideText : t.common.showText}
             onClick={() => setIsVisible(!isVisible)}
           />
         )}
@@ -92,13 +99,14 @@ function FieldHelp({
 }: {
   id: string;
   hint: string | undefined;
-  error: string | undefined;
+  error: FieldError | undefined;
 }) {
+  const t = useTexts();
   if (error) {
     return (
       <p id={id} role="alert" className={styles.error}>
         <Icon name="circle-alert" size={15} />
-        {error}
+        {t.fieldErrors[error]}
       </p>
     );
   }

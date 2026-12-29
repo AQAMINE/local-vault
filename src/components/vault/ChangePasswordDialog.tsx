@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { FormDialog } from "../common/FormDialog";
 import { Notice } from "../common/Notice";
 import { TextField } from "../common/TextField";
@@ -12,22 +13,23 @@ interface Props {
 }
 
 export function ChangePasswordDialog({ isBusy, onChange, onClose }: Props) {
+  const t = useTexts();
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   async function submit(fields: FormData) {
     setAttempt(attempt + 1);
     const current = String(fields.get("current"));
-    const problem = current ? findNewPasswordError(fields) : "Type your current master password.";
+    const problem = current ? findNewPasswordError(fields, t) : t.masterPassword.currentEmpty;
     setError(problem);
     if (!problem) setError(await onChange(current, String(fields.get("password"))));
   }
 
   return (
     <FormDialog
-      title="Change master password"
+      title={t.masterPassword.changeTitle}
       icon="key-round"
-      submitLabel="Change password"
+      submitLabel={t.masterPassword.changeAction}
       isBusy={isBusy}
       error={error}
       clearsOnSubmit
@@ -36,15 +38,14 @@ export function ChangePasswordDialog({ isBusy, onChange, onClose }: Props) {
     >
       <TextField
         name="current"
-        label="Current master password"
+        label={t.masterPassword.current}
         icon="lock"
         isSecret
         data-autofocus
       />
       <NewPasswordFields key={attempt} />
-      <Notice tone="warning" title="Old copies keep the old password">
-        Backups and exported copies of this vault still open with the old password. Save, make a new
-        backup, then delete the old copies. The new password cannot be recovered either.
+      <Notice tone="warning" title={t.masterPassword.oldCopiesTitle}>
+        {t.masterPassword.oldCopiesText}
       </Notice>
     </FormDialog>
   );

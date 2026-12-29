@@ -7,7 +7,7 @@ const files = import.meta.glob<string>(["../../**/*.{ts,tsx}", "!../../tests/**"
 });
 
 /** The one file that may use browser storage. theme.test.ts checks what it stores. */
-const THEME_FILE = "../../core/preferences/theme.ts";
+const STORAGE_FILE = "../../core/preferences/stored-choice.ts";
 
 test.each([
   ["raw HTML", /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write/],
@@ -19,5 +19,5 @@ test.each([
 ])("the application code never uses %s", (name, pattern) => {
   expect(Object.keys(files).length).toBeGreaterThan(20);
   const found = Object.entries(files).filter(([, source]) => pattern.test(source));
-  expect(found.map(([path]) => path)).toEqual(name === "browser storage" ? [THEME_FILE] : []);
+  expect(found.map(([path]) => path)).toEqual(name === "browser storage" ? [STORAGE_FILE] : []);
 });

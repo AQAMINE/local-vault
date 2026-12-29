@@ -1,0 +1,36 @@
+.content {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+.steps li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.result {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.found {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}

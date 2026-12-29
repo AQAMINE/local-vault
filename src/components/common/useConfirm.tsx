@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useState } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { Button } from "./Button";
 import styles from "./Form.module.css";
 import { Modal } from "./Modal";
@@ -14,6 +15,7 @@ export type Confirm = (question: Question) => Promise<boolean>;
 
 /** Returns a function that asks, the window to render, and a function that closes it. */
 export function useConfirm(): [Confirm, ReactNode, () => void] {
+  const t = useTexts();
   const [pending, setPending] = useState<
     (Question & { answer: (isConfirmed: boolean) => void }) | null
   >(null);
@@ -37,7 +39,7 @@ export function useConfirm(): [Confirm, ReactNode, () => void] {
     >
       <div className={styles.actions}>
         <Button data-autofocus onClick={() => reply(false)}>
-          Cancel
+          {t.common.cancel}
         </Button>
         <Button variant="danger" onClick={() => reply(true)}>
           {pending.action}

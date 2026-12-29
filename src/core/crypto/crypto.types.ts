@@ -40,24 +40,21 @@ export interface VaultKey {
   readonly kdf: KdfConfig;
 }
 
-const ERROR_MESSAGES = {
-  INVALID_PASSWORD: "The master password is empty or too long.",
-  INVALID_ENVELOPE: "This is not a valid vault file.",
-  UNSUPPORTED_VERSION: "This vault file version is not supported.",
-  UNSAFE_KDF_PARAMETERS: "This vault file uses key derivation settings that are not allowed.",
-  PAYLOAD_TOO_LARGE: "The vault is too large.",
-  KEY_DERIVATION_FAILED: "The key could not be derived.",
-  AUTHENTICATION_FAILED: "Wrong master password, or the file was modified or damaged.",
-} as const;
+export type CryptoErrorCode =
+  | "INVALID_PASSWORD"
+  | "INVALID_ENVELOPE"
+  | "UNSUPPORTED_VERSION"
+  | "UNSAFE_KDF_PARAMETERS"
+  | "PAYLOAD_TOO_LARGE"
+  | "KEY_DERIVATION_FAILED"
+  | "AUTHENTICATION_FAILED";
 
-export type CryptoErrorCode = keyof typeof ERROR_MESSAGES;
-
-/** Carries only a fixed message, so it can never contain a secret. */
+/** Carries only a code, so it can never contain a secret. The texts are in src/i18n. */
 export class CryptoError extends Error {
   readonly code: CryptoErrorCode;
 
   constructor(code: CryptoErrorCode) {
-    super(ERROR_MESSAGES[code]);
+    super(code);
     this.name = "CryptoError";
     this.code = code;
   }

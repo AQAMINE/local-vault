@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { IconButton } from "./Button";
 import { Icon, type IconName } from "./Icon";
 import styles from "./Modal.module.css";
@@ -18,6 +19,7 @@ interface Props {
  * the page behind it unusable. Mark the first field with data-autofocus.
  */
 export function Modal({ title, icon, description, onClose, children }: Props) {
+  const t = useTexts();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -56,7 +58,7 @@ export function Modal({ title, icon, description, onClose, children }: Props) {
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
-        <IconButton icon="x" label="Close" onClick={onClose} />
+        <IconButton icon="x" label={t.common.close} onClick={onClose} />
       </header>
       {description && (
         <p id={descriptionId} className={styles.description}>

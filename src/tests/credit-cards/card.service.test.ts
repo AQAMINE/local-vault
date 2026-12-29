@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { deleteRecord } from "../../core/vault/vault-trash";
 import { createEmptyPayload, validatePayload } from "../../core/vault/vault-schema";
 import type { CardDetails, CardInput } from "../../features/credit-cards/card.types";
 import {
@@ -8,7 +9,6 @@ import {
 } from "../../features/credit-cards/card.validation";
 import {
   addCard,
-  deleteCard,
   editCard,
   findCards,
   formatCardNumber,
@@ -25,6 +25,7 @@ const details = (change: Partial<CardDetails> = {}): CardDetails => ({
   expiryMonth: 12,
   expiryYear: 2030,
   notes: "",
+  tags: [],
   ...change,
 });
 
@@ -34,6 +35,7 @@ const input = (change: Partial<CardInput> = {}): CardInput => ({
   expiryMonth: "12",
   expiryYear: "2030",
   notes: "",
+  tags: [],
   ...change,
 });
 
@@ -69,7 +71,7 @@ describe("add, edit and delete", () => {
     const payload = addCard(details({ holderName: "Other" }))(
       addCard(details())(createEmptyPayload()),
     );
-    const left = deleteCard(payload.creditCards[0]!.id)(payload);
+    const left = deleteRecord(payload.creditCards[0]!.id)(payload);
     expect(left.creditCards.map(({ holderName }) => holderName)).toEqual(["Other"]);
   });
 });

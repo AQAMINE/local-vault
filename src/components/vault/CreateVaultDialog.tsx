@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTexts } from "../../i18n/LanguageProvider";
 import { FormDialog } from "../common/FormDialog";
 import { Notice } from "../common/Notice";
 import { findNewPasswordError, NewPasswordFields } from "./NewPasswordFields";
@@ -12,26 +13,25 @@ interface Props {
 }
 
 export function CreateVaultDialog({ isBusy, onCreate, onClose }: Props) {
+  const t = useTexts();
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   async function submit(fields: FormData) {
     setAttempt(attempt + 1);
     const problem =
-      findNewPasswordError(fields) ??
-      (fields.has("understood")
-        ? null
-        : "Tick the box to confirm, then type your master password again.");
+      findNewPasswordError(fields, t) ??
+      (fields.has("understood") ? null : t.masterPassword.tickBox);
     setError(problem);
     if (!problem) setError(await onCreate(String(fields.get("password"))));
   }
 
   return (
     <FormDialog
-      title="Create a new vault"
+      title={t.masterPassword.createTitle}
       icon="shield-check"
-      description="Choose one master password. It opens everything in this vault."
-      submitLabel="Create vault"
+      description={t.masterPassword.createText}
+      submitLabel={t.masterPassword.createAction}
       submitIcon="lock"
       isBusy={isBusy}
       error={error}
@@ -40,13 +40,12 @@ export function CreateVaultDialog({ isBusy, onCreate, onClose }: Props) {
       onClose={onClose}
     >
       <NewPasswordFields key={attempt} hasFocus />
-      <Notice tone="warning" title="It cannot be recovered">
-        Nobody can reset this password, not even this application. If you forget it, the vault can
-        never be opened again.
+      <Notice tone="warning" title={t.masterPassword.warningTitle}>
+        {t.masterPassword.warningText}
       </Notice>
       <label className={styles.agree}>
         <input type="checkbox" name="understood" />
-        <span>I understand, and I will keep my master password safe.</span>
+        <span>{t.masterPassword.understood}</span>
       </label>
     </FormDialog>
   );

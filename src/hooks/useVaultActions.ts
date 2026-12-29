@@ -10,12 +10,14 @@ import {
 } from "../core/vault/vault-file-access";
 import type { VaultManager } from "../core/vault/vault-manager";
 import { parseVaultFile } from "../core/vault/vault-parser";
+import type { Texts } from "../i18n/en";
+import { useTexts } from "../i18n/LanguageProvider";
 import { VaultError, type VaultPayload } from "../core/vault/vault.types";
 
-/** Only our own errors are shown, because their messages never contain a secret. */
-function describeError(error: unknown): string {
+/** Only our own errors have a text, because they never contain a secret. */
+function describeError(error: unknown, t: Texts): string {
   const isSafe = error instanceof VaultError || error instanceof CryptoError;
-  return isSafe ? error.message : "Something went wrong. Nothing was changed.";
+  return isSafe ? t.errors[error.code] : t.errors.unknown;
 }
 
 const isCancelled = (error: unknown) => error instanceof VaultError && error.code === "CANCELLED";
@@ -33,12 +35,13 @@ interface Options {
 /** What the buttons do. Every result and error ends in a message for the user. */
 export function useVaultActions(options: Options) {
   const { manager, notify, confirm, hasUnsavedWork, onNeedsPassword } = options;
+  const t = useTexts();
 
   async function run(action: () => Promise<void>) {
     try {
       await action();
     } catch (error) {
-      if (!isCancelled(error)) notify("error", describeError(error));
+      if (!isCancelled(error)) notify("error", describeError(error, t));
     }
   }
 
@@ -48,7 +51,7 @@ export function useVaultActions(options: Options) {
       await action();
       return null;
     } catch (error) {
-      return isCancelled(error) ? "" : describeError(error);
+      return isCancelled(error) ? "" : describeError(error, t);
     }
   }
 
@@ -56,10 +59,10 @@ export function useVaultActions(options: Options) {
 
   /** Added to the questions that would lose a new master password. */
   const oldPasswordNote = () =>
-    isPasswordChangePending() ? " The file keeps its old master password." : "";
+    isPasswordChangePending() ? ` ${t.messages.keepsOldPassword}` : "";
 
   function notifySaved(text: string, hadNewPassword: boolean) {
-    notify("success", hadNewPassword ? `${text} Use your new master password from now on.` : text);
+    notify("success", hadNewPassword ? `${text} ${t.messages.useNewPassword}` : text);
   }
 
   const open = (source: File | FileSystemFileHandle) =>
@@ -70,9 +73,9 @@ export function useVaultActions(options: Options) {
         parseVaultFile(await readFileText(file));
         if (hasUnsavedWork) {
           const isConfirmed = await confirm({
-            title: "Open another vault without saving?",
-            text: `This vault has unsaved changes. They will be lost.${oldPasswordNote()}`,
-            action: "Open without saving",
+            title: t.questions.openTitle,
+            text: `${t.questions.openText}${oldPasswordNote()}`,
+            action: t.questions.openAction,
           });
           if (!isConfirmed) return;
         }
@@ -92,18 +95,18 @@ export function useVaultActions(options: Options) {
     run(async () => {
       const hadNewPassword = isPasswordChangePending();
       if (!(await manager.saveAs(pickWhereToSave))) {
-        notify("info", "Not saved, because no file was chosen.");
+        notify("info", t.messages.notSaved);
         return;
       }
       const { fileName } = manager.getSnapshot();
-      notifySaved(`Saved to ${fileName}. The Save button keeps using this file.`, hadNewPassword);
+      notifySaved(t.messages.savedAs(fileName), hadNewPassword);
     });
 
   const exportCopy = () =>
     run(async () => {
       const { fileText, fileName } = await manager.exportFile();
       downloadFile(fileText, fileName);
-      notify("info", `Downloading ${fileName}.`);
+      notify("info", t.messages.downloading(fileName));
     });
 
   /** Asks where to save only if no file is open for writing yet. */
@@ -112,18 +115,24 @@ export function useVaultActions(options: Options) {
     return run(async () => {
       const hadNewPassword = isPasswordChangePending();
       await manager.save();
-      notifySaved(`Saved to ${manager.getSnapshot().fileName}.`, hadNewPassword);
+      notifySaved(t.messages.saved(manager.getSnapshot().fileName), hadNewPassword);
     });
   };
 
   const confirmExport = () =>
     run(async () => {
+      const { isDirty: wasDirty, canSaveInPlace } = manager.getSnapshot();
       const hadNewPassword = isPasswordChangePending();
       manager.confirmExport();
-      notifySaved(
-        "The downloaded file is now your saved vault.",
-        hadNewPassword && !isPasswordChangePending(),
-      );
+      if (!canSaveInPlace) {
+        notifySaved(t.messages.downloadConfirmed, hadNewPassword && !isPasswordChangePending());
+      } else if (wasDirty) {
+        notify("success", t.messages.backupDoneUnsaved);
+      } else {
+        // Only the date of the backup is new, so save it without asking.
+        await manager.save();
+        notify("success", t.messages.backupDone);
+      }
     });
 
   function change(edit: (payload: VaultPayload) => VaultPayload): boolean {
@@ -131,7 +140,7 @@ export function useVaultActions(options: Options) {
       manager.update(edit);
       return true;
     } catch (error) {
-      notify("error", describeError(error));
+      notify("error", describeError(error, t));
       return false;
     }
   }
@@ -139,25 +148,25 @@ export function useVaultActions(options: Options) {
   async function lock() {
     if (hasUnsavedWork) {
       const isConfirmed = await confirm({
-        title: "Lock without saving?",
-        text: `Your unsaved changes will be lost. Cancel and save first to keep them.${oldPasswordNote()}`,
-        action: "Lock without saving",
+        title: t.questions.lockTitle,
+        text: `${t.questions.lockText}${oldPasswordNote()}`,
+        action: t.questions.lockAction,
       });
       if (!isConfirmed) return;
     }
     manager.lock({ discardChanges: true });
-    notify("success", "Vault locked.");
+    notify("success", t.messages.locked);
   }
 
   async function discardDraft() {
     const isConfirmed = await confirm({
-      title: "Delete the unsaved changes?",
-      text: `They were kept, encrypted, when the vault locked. This cannot be undone.${oldPasswordNote()}`,
-      action: "Delete changes",
+      title: t.questions.draftTitle,
+      text: `${t.questions.draftText}${oldPasswordNote()}`,
+      action: t.questions.draftAction,
     });
     if (!isConfirmed) return;
     manager.discardDraft();
-    notify("success", "Unsaved changes deleted.");
+    notify("success", t.messages.draftDeleted);
   }
 
   return {

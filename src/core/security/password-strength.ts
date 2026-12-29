@@ -6,29 +6,34 @@ export const MIN_MASTER_PASSWORD_CHARS = 12;
 /** Needs more than 10,000,000,000 guesses: enough only because Argon2id makes each one slow. */
 const STRONG_SCORE = 4;
 
+/** Websites can limit the number of guesses, so their passwords need a little less. */
+const ACCEPTABLE_SCORE = 3;
+
 /** Words that an attacker would try first against this application. */
 const OBVIOUS_WORDS = ["local", "vault", "master"];
 
-const ADVICE: Partial<Record<string, string>> = {
-  common: "This is one of the most common passwords.",
-  similarToCommon: "This is too close to a common password.",
-  userInputs: "This is too close to the name of this application.",
-  straightRow: "Rows of keys are easy to guess.",
-  keyPattern: "Keyboard patterns are easy to guess.",
-  simpleRepeat: "Repeated characters are easy to guess.",
-  extendedRepeat: "Repeated words are easy to guess.",
-  sequences: "Sequences like abc or 1234 are easy to guess.",
-  recentYears: "Years are easy to guess.",
-  dates: "Dates are easy to guess.",
-};
+const ADVICE = [
+  "common",
+  "similarToCommon",
+  "userInputs",
+  "straightRow",
+  "keyPattern",
+  "simpleRepeat",
+  "extendedRepeat",
+  "sequences",
+  "recentYears",
+  "dates",
+] as const;
+
+/** A code, so it never contains a part of the password. The texts are in src/i18n. */
+export type PasswordAdvice = (typeof ADVICE)[number] | "general";
 
 export interface MasterPasswordCheck {
   readonly isLongEnough: boolean;
   /** From 0 (guessed at once) to 4 (strong). */
   readonly score: number;
   readonly isStrong: boolean;
-  /** Fixed text, so it never contains a part of the password. */
-  readonly advice: string;
+  readonly advice: PasswordAdvice;
 }
 
 let estimator: ZxcvbnFactory | null = null;
@@ -50,6 +55,10 @@ export function checkMasterPassword(password: string): MasterPasswordCheck {
     isLongEnough,
     score,
     isStrong: isLongEnough && score >= STRONG_SCORE,
-    advice: ADVICE[feedback.warning ?? ""] ?? "Use four or more words that do not belong together.",
+    advice: ADVICE.find((code) => code === feedback.warning) ?? "general",
   };
 }
+
+/** For the passwords of websites. */
+export const isWeakPassword = (password: string): boolean =>
+  estimate(password).score < ACCEPTABLE_SCORE;

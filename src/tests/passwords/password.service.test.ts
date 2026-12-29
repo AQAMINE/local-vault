@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { deleteRecord } from "../../core/vault/vault-trash";
 import { createEmptyPayload, validatePayload } from "../../core/vault/vault-schema";
+import type { ListFilter } from "../../features/tags/tags";
 import type { PasswordInput } from "../../features/passwords/password.types";
 import {
   normalizeUrl,
@@ -7,9 +9,9 @@ import {
 } from "../../features/passwords/password.validation";
 import {
   addPassword,
-  deletePassword,
   editPassword,
   findPasswords,
+  restoreOldPassword,
   toggleFavorite,
 } from "../../features/passwords/services/password.service";
 
@@ -20,6 +22,7 @@ const input = (change: Partial<PasswordInput> = {}): PasswordInput => ({
   username: "amina",
   password: " keep my spaces ",
   notes: "",
+  tags: [],
   ...change,
 });
 
@@ -58,9 +61,43 @@ describe("add, edit and delete", () => {
     expect(edited.passwords[1]).toBe(payload.passwords[1]);
   });
 
+  test("changing the password keeps the old one, and only then", () => {
+    let payload = addPassword(input({ password: "one" }))(createEmptyPayload());
+    const { id } = payload.passwords[0]!;
+    vi.setSystemTime(new Date("2026-02-01T00:00:00Z"));
+    payload = editPassword(id, input({ password: "one", username: "new" }))(payload);
+    expect(payload.passwords[0]).toMatchObject({
+      history: [],
+      passwordChangedAt: "2026-01-01T00:00:00.000Z",
+    });
+
+    payload = editPassword(id, input({ password: "two" }))(payload);
+    expect(payload.passwords[0]).toMatchObject({
+      password: "two",
+      passwordChangedAt: "2026-02-01T00:00:00.000Z",
+      history: [{ password: "one", replacedAt: "2026-02-01T00:00:00.000Z" }],
+    });
+
+    payload = restoreOldPassword(id, payload.passwords[0]!.history[0]!)(payload);
+    expect(payload.passwords[0]!.password).toBe("one");
+    expect(payload.passwords[0]!.history.map(({ password }) => password)).toEqual(["two"]);
+    expect(validatePayload(payload)).toEqual(payload);
+  });
+
+  test("keeps the last ten old passwords", () => {
+    let payload = addPassword(input({ password: "0" }))(createEmptyPayload());
+    const { id } = payload.passwords[0]!;
+    for (let i = 1; i <= 12; i++) {
+      payload = editPassword(id, input({ password: String(i) }))(payload);
+    }
+    const kept = payload.passwords[0]!.history.map(({ password }) => password);
+    expect(kept).toEqual(["11", "10", "9", "8", "7", "6", "5", "4", "3", "2"]);
+    expect(() => validatePayload(payload)).not.toThrow();
+  });
+
   test("deletes only the chosen record", () => {
     const payload = addPassword(input({ title: "B" }))(addPassword(input())(createEmptyPayload()));
-    const left = deletePassword(payload.passwords[0]!.id)(payload);
+    const left = deleteRecord(payload.passwords[0]!.id)(payload);
     expect(left.passwords.map(({ title }) => title)).toEqual(["B"]);
   });
 });
@@ -71,8 +108,8 @@ describe("search and favorites", () => {
     input({ title: "Apple", icon: "", url: "", username: "Karim" }),
     input({ title: "Forum", icon: "", url: "https://talk.example/", username: "u3" }),
   ].reduce((result, item) => addPassword(item)(result), createEmptyPayload());
-  const titles = (query: string, favoritesOnly = false, records = payload.passwords) =>
-    findPasswords(records, query, favoritesOnly).map(({ title }) => title);
+  const titles = (query: string, filter: ListFilter = "all", records = payload.passwords) =>
+    findPasswords(records, query, filter).map(({ title }) => title);
 
   test("finds by title, website or username in any letter case", () => {
     expect(titles("ZEBRA")).toEqual(["Zebra bank"]);
@@ -88,8 +125,8 @@ describe("search and favorites", () => {
 
   test("puts favorites first and can show only them", () => {
     const { passwords } = toggleFavorite(payload.passwords[0]!.id)(payload);
-    expect(titles("", false, passwords)).toEqual(["Zebra bank", "Apple", "Forum"]);
-    expect(titles("", true, passwords)).toEqual(["Zebra bank"]);
+    expect(titles("", "all", passwords)).toEqual(["Zebra bank", "Apple", "Forum"]);
+    expect(titles("", "favorites", passwords)).toEqual(["Zebra bank"]);
   });
 });
 

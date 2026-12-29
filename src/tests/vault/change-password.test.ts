@@ -1,13 +1,20 @@
 // @vitest-environment node
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { parseVaultFile } from "../../core/vault/vault-parser";
 import { VaultManager } from "../../core/vault/vault-manager";
 import { addPassword } from "../../features/passwords/services/password.service";
-import { OLD_VAULT_FILE, OLD_VAULT_PASSWORD } from "../fixtures/old-vault";
+import {
+  OLD_VAULT_2_FILE,
+  OLD_VAULT_2_PASSWORD,
+  OLD_VAULT_3_FILE,
+  OLD_VAULT_3_PASSWORD,
+  OLD_VAULT_FILE,
+  OLD_VAULT_PASSWORD,
+} from "../fixtures/old-vault";
 
 const NEXT = "violet tractor hums at dawn";
 
-const mail = addPassword({ title: "Mail", icon: "", url: "", username: "", password: "x", notes: "" });
+const mail = addPassword({ title: "Mail", icon: "", url: "", username: "", password: "x", notes: "", tags: [] });
 
 async function load(fileText: string) {
   const manager = new VaultManager();
@@ -30,6 +37,37 @@ test("a vault from before the password check still opens, even with a weak passw
   });
 });
 
+test("a vault with content version 2 still opens", async () => {
+  const manager = await load(OLD_VAULT_2_FILE);
+  await manager.unlock(OLD_VAULT_2_PASSWORD);
+  expect(manager.getSnapshot()).toMatchObject({
+    isDirty: false,
+    payload: {
+      schemaVersion: 4,
+      passwords: [{ title: "From version 0.2", icon: "github", password: "old-secret" }],
+      creditCards: [{ holderName: "Test Holder" }],
+      deletedPasswords: [],
+      lastBackupAt: null,
+    },
+  });
+});
+
+test("a vault with content version 3 still opens, with its history and trash", async () => {
+  // The trash is emptied after 30 days, so go back to the day when the file was made.
+  vi.useFakeTimers({ now: new Date("2026-12-30T00:00:00Z"), toFake: ["Date"] });
+  const manager = await load(OLD_VAULT_3_FILE);
+  await manager.unlock(OLD_VAULT_3_PASSWORD);
+  vi.useRealTimers();
+  expect(manager.getSnapshot().payload).toMatchObject({
+    schemaVersion: 4,
+    passwords: [{ password: "second-secret", history: [{ password: "first-secret" }], tags: [] }],
+    creditCards: [{ holderName: "Test Holder", tags: [] }],
+    secureNotes: [],
+    deletedPasswords: [{ record: { title: "In the trash", tags: [] } }],
+    deletedNotes: [],
+  });
+});
+
 test("after a change and a save, only the new password opens the file", async () => {
   const manager = await openOldVault();
   const payload = manager.getSnapshot().payload;
@@ -46,7 +84,10 @@ test("after a change and a save, only the new password opens the file", async ()
     code: "AUTHENTICATION_FAILED",
   });
   await reopened.unlock(NEXT);
-  expect(reopened.getSnapshot().payload).toEqual(payload);
+  expect(reopened.getSnapshot().payload).toEqual({
+    ...payload,
+    lastBackupAt: expect.any(String),
+  });
 });
 
 test.each([

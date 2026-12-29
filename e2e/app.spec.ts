@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { button, click, createVault, expectLocked } from "./helpers";
+import { ar } from "../src/i18n/ar";
+import { fr } from "../src/i18n/fr";
+import { button, click, createVault, expectLocked, MASTER } from "./helpers";
 
 test("opens locked and contacts no other server", async ({ page, baseURL }) => {
   const externalRequests: string[] = [];
@@ -70,7 +72,7 @@ test("creating a vault warns, checks the password and never keeps it", async ({ 
 test("nothing is cut off on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await createVault(page);
-  for (const tab of ["Passwords", "Credit cards"]) {
+  for (const tab of ["Passwords", "Credit cards", "Notes", "Health", "Trash"]) {
     await page.getByRole("navigation").getByRole("button", { name: tab }).click();
     const hidden = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -79,3 +81,44 @@ test("nothing is cut off on a phone", async ({ page }) => {
   }
   await expect(button(page, "Save")).toBeInViewport();
 });
+
+for (const { locale, title, isRtl } of [
+  { locale: "fr-MA", title: /dans un fichier à vous/, isRtl: false },
+  { locale: "ar", title: /في ملف واحد/, isRtl: true },
+]) {
+  test.describe(locale, () => {
+    test.use({ locale, viewport: { width: 360, height: 740 } });
+
+    test("the whole application speaks the language of the browser", async ({ page }) => {
+      const texts = isRtl ? ar : fr;
+      const press = (name: string) => click(page, name);
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("dir", isRtl ? "rtl" : "ltr");
+      // The browser must not offer to send the page to a translation server.
+      await expect(page.locator("html")).toHaveAttribute("translate", "no");
+
+      await press(texts.start.create);
+      await page.getByLabel(texts.masterPassword.new, { exact: true }).fill(MASTER);
+      await page.getByLabel(texts.masterPassword.repeat, { exact: true }).fill(MASTER);
+      await page.getByRole("checkbox").check();
+      await press(texts.masterPassword.createAction);
+      await press(texts.passwords.add);
+      await page.getByLabel(texts.common.title, { exact: true }).fill("Mail");
+      await press(texts.passwords.generate);
+      await press(texts.common.add);
+      await expect(page.getByRole("listitem", { name: "Mail" })).toBeVisible();
+
+      for (const tab of await page.getByRole("navigation").getByRole("button").all()) {
+        await tab.click();
+        const isCut = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(isCut).toBe(false);
+        // Only names of products and the user's own words stay in Latin letters.
+        const text = await page.locator("main").innerText();
+        expect(text).not.toMatch(/\b(password|save|trash|search|weak|unsaved|add)\b/i);
+      }
+    });
+  });
+}

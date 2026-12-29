@@ -101,6 +101,15 @@ h3 {
   text-wrap: balance;
 }
 
+/* Arabic letters are joined, so space between them would break the words. */
+:lang(ar) * {
+  letter-spacing: 0;
+}
+
+textarea {
+  unicode-bidi: plaintext;
+}
+
 ul {
   list-style: none;
 }

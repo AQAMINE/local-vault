@@ -1,6 +1,6 @@
 # Local Vault
 
-A password and credit card manager that runs entirely in your browser. Everything is stored in one
+A manager for passwords, credit cards and secret notes that runs entirely in your browser. Everything is stored in one
 encrypted `.vault` file that you keep. There is no server, account, tracking or network access.
 
 Read [SECURITY.md](SECURITY.md) for the design, the threat model and the limits, and
@@ -26,7 +26,7 @@ your own computer can reach that address. Stop it with Ctrl+C.
 
 1. **Create new vault** asks for a master password of at least 12 characters and refuses one that is
    easy to guess. It cannot be recovered.
-2. **Add** passwords and cards, each on their own tab. **Generate** makes a random
+2. **Add** passwords, cards and notes, each on their own tab, or **Import** your passwords from a browser. **Generate** makes a random
    password, and **Choose icon** gives an entry a logo or a symbol. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
@@ -36,13 +36,70 @@ your own computer can reach that address. Stop it with Ctrl+C.
    asks where to write.
 
 The colors are light from 07:00 to 19:00 and dark otherwise, by your computer's clock. The sun or moon
-button and **Settings** let you choose one yourself. Settings also has the two delays: for the
-automatic lock, and for clearing copied secrets.
+button and **Settings** let you choose one yourself. Settings also has the language (English, French or
+Arabic; the first time, it follows your browser) and the two delays: for the automatic lock, and for
+clearing copied secrets.
 
 To change the master password, open **Settings** while the vault is unlocked, then save. Older copies of
 the file still open with the old password, so make a new backup and delete them.
 
-Keep a backup of the `.vault` file. Without the file or the master password, the data is gone.
+Keep a backup of the `.vault` file. Without the file or the master password, the data is gone. The
+application reminds you if you have no backup after a day, or if the last one is over 30 days old and
+something changed since. **Export a copy** makes one: keep it on another device, such as a USB key.
+
+### Import from a browser
+
+**Import** reads the CSV file that Chrome, Edge, Firefox or Safari makes. It skips passwords that are
+already in the vault. That file is not encrypted: save the vault, then delete the file and empty the
+trash of your computer.
+
+### Notes and tags
+
+- **Notes** are for other secrets: a Wi-Fi code, a licence key or an ID number. The text is hidden until you
+  show it. Search looks at the title and the tags, not at the secret text.
+- **Tags**, such as Work, Family or Bank, sort passwords, cards and notes. An entry can have up to 10. The
+  buttons above a list show only the entries with one tag.
+
+### Keyboard shortcuts
+
+| Action | Mac | Windows and Linux |
+| --- | --- | --- |
+| Search | ⌘ K | Ctrl + K |
+| Save | ⌘ S | Ctrl + S |
+| Lock | ⌥ L | Alt + L |
+
+They work while the vault is unlocked and no window of the application is open.
+
+### Health, trash and old passwords
+
+- **Health** lists passwords that are weak, used more than once, or not changed for a year.
+- **Trash** keeps deleted passwords, cards and notes for 30 days. You can restore them, or delete them forever.
+- Each password keeps its last 10 old values, under **Old passwords**.
+
+## Run with Docker
+
+You need only Docker, not Node.js. In this folder:
+
+```bash
+docker compose up --build -d
+```
+
+Then open <http://127.0.0.1:8080>. Only your own computer can reach it. Stop it with
+`docker compose down`. To update nginx and Node.js too, run `docker compose build --pull` first.
+
+- **Your vault is not in the container.** The container only serves the application. The `.vault` file
+  stays where you save it, so you can delete the container without losing anything.
+- **Any other address needs HTTPS.** Browsers allow the encryption only over HTTPS or on your own
+  computer, so `http://192.168.1.10:8080` does not work. On a server, put a reverse proxy with a
+  certificate in front of port 8080, and let it pass the security headers on unchanged.
+- The container runs without administrator rights and on a read-only file system. It sends the same
+  security headers as `npm start` and keeps no record of visits.
+
+To build one image for both Intel/AMD and ARM computers and send it to a registry:
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/local-vault:1.0 --push .
+```
 
 ## Develop
 
@@ -53,6 +110,9 @@ Keep a backup of the `.vault` file. Without the file or the master password, the
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:e2e` | Production build, then browser tests (Playwright) |
 | `npm run check:deps` | Known vulnerabilities and registry signatures of the packages |
+
+GitHub runs all of these checks after every push (`.github/workflows/tests.yml`). It also builds and starts
+the Docker image on an Intel and an ARM computer. The results are in the **Actions** tab of the repository.
 
 ## Build
 
@@ -68,6 +128,8 @@ work over plain HTTP, except on your own computer.
 
 ```
 security-headers.ts        Content security policy and HTTP headers
+Dockerfile, compose.yaml   Build and run the container
+docker/                    nginx settings, and the script that gives them the headers
 src/
   main.tsx                 Starts React
   app/App.tsx              Puts the screens and windows together
@@ -90,6 +152,8 @@ src/
       vault.types.ts       Record types and safe errors
       vault-schema.ts      Checks the decrypted records
       vault-migration.ts   Upgrades older versions
+      vault-trash.ts       Delete, restore, and remove after 30 days
+      vault-backup.ts      Decides when to remind about a backup
       vault-parser.ts      File text to envelope, and payload to bytes
       vault-file-access.ts   Open, save and download files
       vault-manager.ts     Create, import, unlock, save, export, lock
@@ -99,10 +163,17 @@ src/
       password-strength.ts   Refuses master passwords that are easy to guess
       clipboard.ts         Copies secrets and clears them later
     preferences/
+      stored-choice.ts     The only code that uses browser storage
       theme.ts             Light or dark, by the time or by choice
   features/
     passwords/             Types, validation, service, components, icons
     credit-cards/          Types, validation, service, components
+    import/                Reads password files from browsers
+    health/                Weak, reused and old passwords
+    notes/                 Types, service, components
+    tags/                  Tags and the filter above the lists
+    trash/                 Deleted passwords, cards and notes
+  i18n/                    English, French and Arabic texts
   hooks/                   Connect the core to React
   tests/                   Unit and component tests
 e2e/                       Browser tests on the production build

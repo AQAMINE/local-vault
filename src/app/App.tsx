@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { focusPageSearch } from "../components/common/SearchField";
 import { Toast, useToast } from "../components/common/Toast";
 import { useConfirm } from "../components/common/useConfirm";
 import { type Page, TopBar } from "../components/layout/TopBar";
@@ -10,14 +12,29 @@ import { UnlockDialog } from "../components/vault/UnlockDialog";
 import { VaultToolbar } from "../components/vault/VaultToolbar";
 import { CardSection } from "../features/credit-cards/components/CardSection";
 import { PasswordSection } from "../features/passwords/components/PasswordSection";
+import { HealthSection } from "../features/health/components/HealthSection";
+import { TrashSection } from "../features/trash/components/TrashSection";
+import { NoteSection } from "../features/notes/components/NoteSection";
+import { listVaultTags } from "../features/tags/tags";
+import { LanguageProvider, useTexts } from "../i18n/LanguageProvider";
 import { useInactivityLock } from "../hooks/useInactivityLock";
 import { useSecretClipboard } from "../hooks/useSecretClipboard";
+import { useShortcuts } from "../hooks/useShortcuts";
 import { useTheme } from "../hooks/useTheme";
 import { useVault } from "../hooks/useVault";
 import { useVaultActions } from "../hooks/useVaultActions";
 import styles from "./App.module.css";
 
 export function App() {
+  return (
+    <LanguageProvider>
+      <VaultApp />
+    </LanguageProvider>
+  );
+}
+
+function VaultApp() {
+  const t = useTexts();
   const { vault, manager } = useVault();
   const theme = useTheme();
   const { message, notify, dismiss } = useToast();
@@ -50,8 +67,8 @@ export function App() {
       await manager.lockKeepingDraft();
       dismiss();
       const reason = isEditing
-        ? "Locked after inactivity. The form that was open was closed without saving its text."
-        : "Locked after inactivity.";
+        ? t.messages.inactiveForm
+        : t.messages.inactive;
       if (manager.getSnapshot().status === "locked") {
         setLockNotice(reason);
         setDialog("unlock");
@@ -60,8 +77,21 @@ export function App() {
         notify("info", reason);
       }
     } catch {
-      notify("error", "The automatic lock failed, so the vault is still open. Save and lock it now.");
+      notify("error", t.messages.lockFailed);
     }
+  });
+
+  useShortcuts(isUnlocked, {
+    search: () => {
+      if (focusPageSearch()) return;
+      // The other pages have no search, so go to the passwords first.
+      flushSync(() => setPage("passwords"));
+      focusPageSearch();
+    },
+    save: () => {
+      if (!vault.isBusy) void actions.save();
+    },
+    lock: () => void actions.lock(),
   });
 
   // Leaving the page must not keep an unlocked vault in the browser's back/forward cache.
@@ -83,7 +113,7 @@ export function App() {
     if (error === null) {
       setDialog(null);
       setPage("passwords");
-      notify("success", "Vault created. Press Save to put it in a file.");
+      notify("success", t.messages.created);
     }
     return error;
   }
@@ -92,7 +122,7 @@ export function App() {
     const error = await actions.attempt(() => manager.unlock(masterPassword));
     if (error === null) {
       setDialog(null);
-      notify("success", "Vault unlocked.");
+      notify("success", t.messages.unlocked);
     }
     return error;
   }
@@ -101,7 +131,7 @@ export function App() {
     const error = await actions.attempt(() => manager.changeMasterPassword(current, next));
     if (error === null) {
       setDialog(null);
-      notify("success", "Master password changed. Press Save to finish.");
+      notify("success", t.messages.masterPasswordChanged);
     }
     return error;
   }
@@ -114,15 +144,16 @@ export function App() {
 
   async function copy(text: string, label: string) {
     try {
-      await clipboard.copy(text);
-      notify("success", `${label} copied. Clearing it in ${clipboard.clearAfterSeconds} seconds.`);
+      await clipboard.copy(text, () => notify("info", t.messages.clearWaits));
+      notify("success", t.messages.copied(label, clipboard.clearAfterSeconds));
     } catch {
-      notify("error", "The browser did not allow copying.");
+      notify("error", t.messages.copyFailed);
     }
   }
 
   const { payload } = vault;
   const section = {
+    knownTags: payload ? listVaultTags(payload) : [],
     onChange: actions.change,
     onCopy: copy,
     onNotify: notify,
@@ -137,16 +168,24 @@ export function App() {
             ? [
                 {
                   page: "passwords",
-                  label: "Passwords",
+                  label: t.nav.passwords,
                   icon: "key-round",
                   count: payload.passwords.length,
                 },
                 {
                   page: "cards",
-                  label: "Credit cards",
+                  label: t.nav.cards,
                   icon: "credit-card",
                   count: payload.creditCards.length,
                 },
+                {
+                  page: "notes",
+                  label: t.nav.notes,
+                  icon: "notebook-text",
+                  count: payload.secureNotes.length,
+                },
+                { page: "health", label: t.nav.health, icon: "heart-pulse" },
+                { page: "trash", label: t.nav.trash, icon: "trash-2" },
               ]
             : []
         }
@@ -161,10 +200,12 @@ export function App() {
         {payload ? (
           <>
             <VaultToolbar vault={vault} actions={actions} />
-            {page === "passwords" ? (
-              <PasswordSection records={payload.passwords} {...section} />
-            ) : (
-              <CardSection records={payload.creditCards} {...section} />
+            {page === "passwords" && <PasswordSection records={payload.passwords} {...section} />}
+            {page === "cards" && <CardSection records={payload.creditCards} {...section} />}
+            {page === "notes" && <NoteSection records={payload.secureNotes} {...section} />}
+            {page === "health" && <HealthSection records={payload.passwords} {...section} />}
+            {page === "trash" && (
+              <TrashSection payload={payload} onChange={actions.change} onNotify={notify} />
             )}
           </>
         ) : (

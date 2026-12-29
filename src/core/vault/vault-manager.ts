@@ -20,8 +20,8 @@ export interface VaultSnapshot {
   readonly hasDraft: boolean;
   /** True when save() can write to the opened file. */
   readonly canSaveInPlace: boolean;
-  /** True after a download, until the user confirms that the file is there. */
-  readonly isExportPending: boolean;
+  /** The name of a downloaded file, until the user confirms that it is there. */
+  readonly pendingExportName: string | null;
   /** True while the file on disk still opens with the previous master password. */
   readonly isPasswordChangePending: boolean;
   /** Null unless the vault is unlocked. */
@@ -36,13 +36,20 @@ interface VaultFile {
   readonly lastModified: number | null;
 }
 
+interface PendingExport extends EncryptedRevision {
+  readonly fileName: string;
+  readonly backupAt: string;
+  /** False when a file was open in place, so the download is only a second copy. */
+  readonly isVaultFile: boolean;
+}
+
 export class VaultManager {
   #file: VaultFile | null = null;
   /** Unsaved changes, encrypted in memory by the automatic lock. */
   #draft: VaultEnvelope | null = null;
   #session: VaultSession | null = null;
   #operation: AbortController | null = null;
-  #pendingExport: EncryptedRevision | null = null;
+  #pendingExport: PendingExport | null = null;
   #snapshot: VaultSnapshot = this.#createSnapshot();
   readonly #listeners = new Set<() => void>();
 
@@ -149,15 +156,20 @@ export class VaultManager {
 
   /**
    * Returns the encrypted file for a download. A page cannot see whether a
-   * download succeeded, so changes stay unsaved until confirmExport(). When a
-   * file is open in place, the download is only a backup and changes nothing.
+   * download succeeded, so nothing counts as saved or backed up until
+   * confirmExport().
    */
   exportFile(): Promise<{ fileText: string; fileName: string }> {
     return this.#run(async (signal) => {
-      const encrypted = await this.#requireSession().encrypt();
+      const backupAt = new Date().toISOString();
+      const encrypted = await this.#requireSession().encrypt(backupAt);
       signal.throwIfAborted();
-      if (!this.#file?.handle) this.#pendingExport = encrypted;
-      return { fileText: serializeEnvelope(encrypted.envelope), fileName: this.#fileName() };
+      const isVaultFile = !this.#file?.handle;
+      const fileName = isVaultFile
+        ? this.#fileName()
+        : this.#fileName().replace(/\.vault$/, `-backup-${backupAt.slice(0, 10)}.vault`);
+      this.#pendingExport = { ...encrypted, fileName, backupAt, isVaultFile };
+      return { fileText: serializeEnvelope(encrypted.envelope), fileName };
     });
   }
 
@@ -166,10 +178,13 @@ export class VaultManager {
     const session = this.#requireSession();
     if (!this.#pendingExport) throw new VaultError("WRONG_STATE");
 
-    const { envelope, revision } = this.#pendingExport;
+    const { envelope, revision, fileName, backupAt, isVaultFile } = this.#pendingExport;
     this.#pendingExport = null;
-    session.markSaved(revision);
-    this.#file = { name: this.#fileName(), envelope, handle: null, lastModified: null };
+    session.recordBackup(backupAt, isVaultFile);
+    if (isVaultFile) {
+      session.markSaved(revision);
+      this.#file = { name: fileName, envelope, handle: null, lastModified: null };
+    }
     this.#emit();
   }
 
@@ -243,7 +258,8 @@ export class VaultManager {
       this.#file = { name: handle.name, envelope, handle, lastModified };
     }
     signal.throwIfAborted();
-    this.#pendingExport = null;
+    // A second copy still has to be confirmed, but an unsaved vault is saved now.
+    if (this.#pendingExport?.isVaultFile) this.#pendingExport = null;
     this.#requireSession().markSaved(revision);
   }
 
@@ -291,7 +307,7 @@ export class VaultManager {
       isDirty: this.#session?.isDirty ?? this.#draft !== null,
       hasDraft: this.#draft !== null,
       canSaveInPlace: Boolean(this.#file?.handle),
-      isExportPending: this.#pendingExport !== null,
+      pendingExportName: this.#pendingExport?.fileName ?? null,
       isPasswordChangePending: savedSalt !== undefined && savedSalt !== currentSalt,
       payload: this.#session?.payload ?? null,
     };

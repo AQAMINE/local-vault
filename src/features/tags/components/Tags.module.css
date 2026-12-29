@@ -1,0 +1,67 @@
+.field {
+  display: grid;
+  gap: 10px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag,
+.chosen,
+.suggestion {
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  padding: 1px 10px;
+}
+
+.chosen,
+.suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 12px;
+  background: transparent;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chosen {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.suggestion {
+  border-style: dashed;
+}
+
+.chosen:hover,
+.suggestion:hover {
+  border-color: var(--ink-muted);
+  color: var(--ink);
+}
+
+@media (pointer: coarse) {
+  .chosen,
+  .suggestion {
+    min-height: 44px;
+  }
+}

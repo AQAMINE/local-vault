@@ -20,16 +20,16 @@ export function validatePasswordInput(input: PasswordInput): PasswordInputErrors
   const errors: PasswordInputErrors = {};
 
   for (const field of ["title", "url", "username", "password"] as const) {
-    if (input[field].length > MAX_FIELD_CHARS) errors[field] = "This is too long.";
+    if (input[field].length > MAX_FIELD_CHARS) errors[field] = "tooLong";
   }
-  if (input.notes.length > MAX_NOTES_CHARS) errors.notes = "This is too long.";
+  if (input.notes.length > MAX_NOTES_CHARS) errors.notes = "tooLong";
 
-  if (input.title.trim() === "") errors.title = "Enter a title.";
-  if (input.password === "") errors.password = "Enter a password.";
+  if (input.title.trim() === "") errors.title = "titleMissing";
+  if (input.password === "") errors.password = "passwordMissing";
   if (input.url.trim() !== "") {
     const url = normalizeUrl(input.url);
-    if (url === null) errors.url = "Enter a valid web address, such as https://example.com.";
-    else if (url.length > MAX_FIELD_CHARS) errors.url = "This is too long.";
+    if (url === null) errors.url = "urlInvalid";
+    else if (url.length > MAX_FIELD_CHARS) errors.url = "tooLong";
   }
   return errors;
 }

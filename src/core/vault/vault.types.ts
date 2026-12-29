@@ -1,3 +1,9 @@
+/** A password that was replaced, kept in case the change was a mistake. */
+export interface OldPassword {
+  readonly password: string;
+  readonly replacedAt: string;
+}
+
 export interface PasswordRecord {
   readonly id: string;
   readonly title: string;
@@ -6,7 +12,12 @@ export interface PasswordRecord {
   readonly url: string;
   readonly username: string;
   readonly password: string;
+  /** When the password itself changed, not the other fields. */
+  readonly passwordChangedAt: string;
+  /** The newest first. */
+  readonly history: readonly OldPassword[];
   readonly notes: string;
+  readonly tags: readonly string[];
   readonly favorite: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -19,42 +30,62 @@ export interface CreditCardRecord {
   readonly expiryMonth: number;
   readonly expiryYear: number;
   readonly notes: string;
+  readonly tags: readonly string[];
   readonly createdAt: string;
   readonly updatedAt: string;
 }
 
-/** The decrypted content of a vault. */
-export interface VaultPayload {
-  readonly schemaVersion: 2;
-  readonly passwords: readonly PasswordRecord[];
-  readonly creditCards: readonly CreditCardRecord[];
+/** Any secret text, such as a Wi-Fi code or a licence key. */
+export interface SecureNoteRecord {
+  readonly id: string;
+  readonly title: string;
+  readonly content: string;
+  readonly tags: readonly string[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
 }
 
-const ERROR_MESSAGES = {
-  INVALID_FILE: "This is not a valid vault file.",
-  FILE_TOO_LARGE: "This file is too large to be a vault.",
-  INVALID_PAYLOAD: "The vault content is not valid.",
-  UNSUPPORTED_SCHEMA: "This vault was made by a newer version of the application.",
-  WEAK_PASSWORD: "This master password is too short or too easy to guess.",
-  WRONG_PASSWORD: "The current master password is wrong. Nothing was changed.",
-  SAME_PASSWORD: "The new master password is the same as the current one.",
-  WRONG_STATE: "This action is not available right now.",
-  BUSY: "Another operation is still running.",
-  CANCELLED: "The operation was cancelled.",
-  UNSAVED_CHANGES: "The vault has unsaved changes.",
-  FILE_CHANGED:
-    "The file on disk changed after you opened it, so it was not overwritten. Use Save as instead.",
-  SAVE_FAILED: "The vault could not be saved. Your changes are still open here.",
-} as const;
+/** A record in the trash. */
+export interface Deleted<T> {
+  readonly deletedAt: string;
+  readonly record: T;
+}
 
-export type VaultErrorCode = keyof typeof ERROR_MESSAGES;
+/** The decrypted content of a vault. */
+export interface VaultPayload {
+  readonly schemaVersion: 4;
+  readonly passwords: readonly PasswordRecord[];
+  readonly creditCards: readonly CreditCardRecord[];
+  readonly secureNotes: readonly SecureNoteRecord[];
+  /** The newest first. */
+  readonly deletedPasswords: readonly Deleted<PasswordRecord>[];
+  readonly deletedCards: readonly Deleted<CreditCardRecord>[];
+  readonly deletedNotes: readonly Deleted<SecureNoteRecord>[];
+  /** When the user last confirmed that a copy is in a safe place. */
+  readonly lastBackupAt: string | null;
+}
 
-/** Carries only a fixed message, so it can never contain a secret. */
+export type VaultErrorCode =
+  | "INVALID_FILE"
+  | "FILE_TOO_LARGE"
+  | "INVALID_PAYLOAD"
+  | "UNSUPPORTED_SCHEMA"
+  | "WEAK_PASSWORD"
+  | "WRONG_PASSWORD"
+  | "SAME_PASSWORD"
+  | "WRONG_STATE"
+  | "BUSY"
+  | "CANCELLED"
+  | "UNSAVED_CHANGES"
+  | "FILE_CHANGED"
+  | "SAVE_FAILED";
+
+/** Carries only a code, so it can never contain a secret. The texts are in src/i18n. */
 export class VaultError extends Error {
   readonly code: VaultErrorCode;
 
   constructor(code: VaultErrorCode) {
-    super(ERROR_MESSAGES[code]);
+    super(code);
     this.name = "VaultError";
     this.code = code;
   }
