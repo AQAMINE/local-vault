@@ -11,10 +11,12 @@ export const MAX_FIELD_CHARS = 2_000;
 export const MAX_NOTES_CHARS = 20_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Only the form is checked: an unknown icon is shown as the first letter. */
+const ICON = /^[a-z0-9-]{0,40}$/;
 const CARD_NUMBER = /^\d{12,19}$/;
 
 export function createEmptyPayload(): VaultPayload {
-  return { schemaVersion: 1, passwords: [], creditCards: [] };
+  return { schemaVersion: 2, passwords: [], creditCards: [] };
 }
 
 function invalid(): never {
@@ -46,6 +48,7 @@ function parsePassword(value: unknown): PasswordRecord {
     !hasExactKeys(value, [
       "id",
       "title",
+      "icon",
       "url",
       "username",
       "password",
@@ -61,6 +64,7 @@ function parsePassword(value: unknown): PasswordRecord {
   return {
     id: matching(value.id, UUID),
     title: text(value.title),
+    icon: matching(value.icon, ICON),
     url: text(value.url),
     username: text(value.username),
     password: text(value.password),
@@ -113,12 +117,12 @@ function parseRecords<T extends { readonly id: string }>(
 export function validatePayload(value: unknown): VaultPayload {
   if (
     !hasExactKeys(value, ["schemaVersion", "passwords", "creditCards"]) ||
-    value.schemaVersion !== 1
+    value.schemaVersion !== 2
   ) {
     return invalid();
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     passwords: parseRecords(value.passwords, parsePassword),
     creditCards: parseRecords(value.creditCards, parseCreditCard),
   };

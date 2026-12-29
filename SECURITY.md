@@ -60,6 +60,11 @@ analytics. This document says how it protects the data, and what it cannot prote
 Only one setting, and only after you choose a theme yourself: `local-vault-theme`, with the value `light`
 or `dark`. Choosing Auto removes it. Nothing about the vault is ever put in browser storage.
 
+## Icons
+
+The logos and symbols are part of the application. Nothing is downloaded, so no website learns which
+services you use. The choice is encrypted with the rest of the entry.
+
 ## Automatic lock
 
 The vault locks after 1, 5, 15 or 30 minutes without input (5 by default), also when the computer

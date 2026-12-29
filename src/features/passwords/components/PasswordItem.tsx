@@ -2,6 +2,7 @@ import { useState } from "react";
 import { IconButton } from "../../../components/common/Button";
 import type { PasswordRecord } from "../../../core/vault/vault.types";
 import { normalizeUrl } from "../password.validation";
+import { PasswordIcon } from "./PasswordIcon";
 import styles from "./PasswordSection.module.css";
 
 interface Props {
@@ -19,9 +20,7 @@ export function PasswordItem({ record, onCopy, onToggleFavorite, onEdit, onDelet
 
   return (
     <li className={styles.item} aria-label={record.title}>
-      <span className={styles.avatar} aria-hidden="true">
-        {[...record.title][0]?.toUpperCase()}
-      </span>
+      <PasswordIcon icon={record.icon} title={record.title} />
       <div className={styles.names}>
         <h2 className={styles.name}>{record.title}</h2>
         <p className={styles.details}>

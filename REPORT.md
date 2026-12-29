@@ -63,6 +63,10 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   file format did not change: `change-password.test.ts` opens a file made by the previous version. With
   this, 203 unit tests and 19 browser tests pass on the target Mac, with 0 known vulnerabilities and
   100 of 100 packages with verified signatures.
+- Icon picker with a search box for passwords. The content of a vault is now at version 2, which adds the
+  icon. Older vaults are upgraded when they are opened, and written as version 2 at the next save.
+  After that, an older copy of the application refuses them. 212 unit tests and 20 browser tests
+  pass on Linux. They still have to be run on the Mac.
 
 ## Differences from the suggested structure
 

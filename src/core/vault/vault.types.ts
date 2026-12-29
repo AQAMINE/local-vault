@@ -1,6 +1,8 @@
 export interface PasswordRecord {
   readonly id: string;
   readonly title: string;
+  /** The id of an icon of this application, or "" for the first letter of the title. */
+  readonly icon: string;
   readonly url: string;
   readonly username: string;
   readonly password: string;
@@ -23,7 +25,7 @@ export interface CreditCardRecord {
 
 /** The decrypted content of a vault. */
 export interface VaultPayload {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly passwords: readonly PasswordRecord[];
   readonly creditCards: readonly CreditCardRecord[];
 }

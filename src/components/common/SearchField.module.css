@@ -24,6 +24,10 @@
   color: var(--ink);
 }
 
+.input:focus-visible {
+  outline: 0;
+}
+
 .input::placeholder {
   color: var(--ink-muted);
 }

@@ -7,7 +7,7 @@ import { OLD_VAULT_FILE, OLD_VAULT_PASSWORD } from "../fixtures/old-vault";
 
 const NEXT = "violet tractor hums at dawn";
 
-const mail = addPassword({ title: "Mail", url: "", username: "", password: "x", notes: "" });
+const mail = addPassword({ title: "Mail", icon: "", url: "", username: "", password: "x", notes: "" });
 
 async function load(fileText: string) {
   const manager = new VaultManager();
@@ -25,6 +25,7 @@ test("a vault from before the password check still opens, even with a weak passw
   const manager = await openOldVault();
   expect(manager.getSnapshot().payload?.passwords[0]).toMatchObject({
     title: "From version 0.1",
+    icon: "",
     password: "old-secret",
   });
 });

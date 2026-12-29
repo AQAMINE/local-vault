@@ -27,7 +27,7 @@ your own computer can reach that address. Stop it with Ctrl+C.
 1. **Create new vault** asks for a master password of at least 12 characters and refuses one that is
    easy to guess. It cannot be recovered.
 2. **Add** passwords and cards, each on their own tab. **Generate** makes a random
-   password. They exist only in memory until you save.
+   password, and **Choose icon** gives an entry a logo or a symbol. They exist only in memory until you save.
 3. **Save** (Chrome, Edge) asks where to write the file the first time, then keeps using it. In other
    browsers, it downloads the file: check your downloads, then click **The file is there**.
 4. **Lock** when you finish. The vault also locks by itself when you are inactive.
@@ -101,7 +101,7 @@ src/
     preferences/
       theme.ts             Light or dark, by the time or by choice
   features/
-    passwords/             Types, validation, service, components
+    passwords/             Types, validation, service, components, icons
     credit-cards/          Types, validation, service, components
   hooks/                   Connect the core to React
   tests/                   Unit and component tests
