@@ -69,6 +69,7 @@ That file is not encrypted: save the vault, then delete the file and empty the t
   something is not saved yet.
 - Tap an entry to see it, copy from it, change it or delete it. The password list also has a copy button.
 - Exporting a copy, opening another vault and the settings are in the menu at the top.
+- On an iPhone, **Share**, then **Add to Home Screen**, puts the application next to the others, with its own icon.
 
 ### Cards
 
