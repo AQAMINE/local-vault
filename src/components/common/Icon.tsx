@@ -248,6 +248,10 @@ const ICONS = {
     ],
     ["circle", { cx: "12", cy: "13", r: "3" }],
   ],
+  calendar: [
+    ["path", { d: "M8 2v4M16 2v4M3 10h18" }],
+    ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2" }],
+  ],
   "file-lock": [
     [
       "path",

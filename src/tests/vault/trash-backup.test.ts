@@ -24,6 +24,7 @@ const card = {
   cardNumber: "4111111111111111",
   expiryMonth: 1,
   expiryYear: 2030,
+  securityCode: "",
   color: "",
   notes: "", tags: []
 };

@@ -3,7 +3,7 @@ import type { FieldError } from "../../i18n/en";
 
 /** The text fields of the form, exactly as typed. */
 export type CardInput = Readonly<
-  Record<"holderName" | "cardNumber" | "expiryMonth" | "expiryYear" | "notes", string>
+  Record<"holderName" | "cardNumber" | "expiry" | "securityCode" | "notes", string>
 > &
   Pick<CreditCardRecord, "color" | "tags">;
 

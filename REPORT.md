@@ -110,6 +110,13 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 - Notes (2026-12-31): a note can have a color too. The content of the vault is now at version 6. Files of versions 1 to 5
   still open, also those saved by the version with card colors. That version refuses a file saved by this one.
   302 unit tests and 30 browser tests pass on Linux.
+- Cards (2026-12-31): Safari's card scan filled in the family name only on the owner's iPhone. The month and the
+  year are now one field, marked as an expiration date, and the French label of the name changed. **Not tested on an
+  iPhone:** this is the most likely cause, not a proven one.
+- **Changed from the first request:** a card can have a security code (CVV). The first request excluded it, and the
+  owner then asked for it as an optional field. A PIN is still refused. The content of the vault is now at version 7.
+  Files of versions 1 to 6 still open. After a save, an older copy of the application refuses the file.
+  316 unit tests and 30 browser tests pass on Linux.
 
 ## Second security review (2026-12-29)
 

@@ -19,25 +19,14 @@ export function parseCardNumber(text: string): string | null {
   return /^\d{12,19}$/.test(digits) && !/^0+$/.test(digits) && passesLuhn(digits) ? digits : null;
 }
 
-function parseMonth(text: string): number | null {
-  const month = /^\d{1,2}$/.test(text.trim()) ? Number(text) : 0;
-  return month >= 1 && month <= 12 ? month : null;
-}
-
-/** Accepts 2030 or 30. */
-function parseYear(text: string): number | null {
-  const trimmed = text.trim();
-  if (/^\d{2}$/.test(trimmed)) return 2000 + Number(trimmed);
-  const year = /^\d{4}$/.test(trimmed) ? Number(trimmed) : 0;
-  return year >= 2000 && year <= 2100 ? year : null;
-}
-
-/** A browser that fills in a card can put the whole date, such as 05/30, in the month field. */
-function splitExpiry(input: CardInput): readonly [month: string, year: string] {
-  const whole = /^\s*(\d{1,2})\s*[/-]\s*(\d{2}|\d{4})\s*$/.exec(input.expiryMonth);
-  return whole?.[1] && whole[2] && input.expiryYear.trim() === ""
-    ? [whole[1], whole[2]]
-    : [input.expiryMonth, input.expiryYear];
+/** Accepts 05/31, 05/2031 and also 0531, because a number keyboard has no slash. */
+export function parseExpiry(text: string): { month: number; year: number } | null {
+  const parts = /^(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$|^(\d{2})(\d{2}|\d{4})$/.exec(text.trim());
+  if (!parts) return null;
+  const month = Number(parts[1] ?? parts[3]);
+  const typed = Number(parts[2] ?? parts[4]);
+  const year = typed < 100 ? 2000 + typed : typed;
+  return month >= 1 && month <= 12 && year >= 2000 && year <= 2100 ? { month, year } : null;
 }
 
 /** Returns the checked values, or the errors to show. */
@@ -46,32 +35,27 @@ export function parseCardInput(
 ): { details: CardDetails } | { errors: CardInputErrors } {
   const holderName = input.holderName.trim();
   const cardNumber = parseCardNumber(input.cardNumber);
-  const [monthText, yearText] = splitExpiry(input);
-  const expiryMonth = parseMonth(monthText);
-  const expiryYear = parseYear(yearText);
+  const expiry = parseExpiry(input.expiry);
+  const securityCode = input.securityCode.trim();
 
   const errors: CardInputErrors = {};
   if (holderName === "") errors.holderName = "holderMissing";
   if (holderName.length > MAX_FIELD_CHARS) errors.holderName = "tooLong";
   if (cardNumber === null) errors.cardNumber = "cardNumberInvalid";
-  if (expiryMonth === null) errors.expiryMonth = "monthInvalid";
-  if (expiryYear === null) errors.expiryYear = "yearInvalid";
+  if (expiry === null) errors.expiry = "expiryInvalid";
+  if (!/^(\d{3,4})?$/.test(securityCode)) errors.securityCode = "securityCodeInvalid";
   if (input.notes.length > MAX_NOTES_CHARS) errors.notes = "tooLong";
 
-  if (
-    cardNumber === null ||
-    expiryMonth === null ||
-    expiryYear === null ||
-    Object.keys(errors).length > 0
-  ) {
+  if (cardNumber === null || expiry === null || Object.keys(errors).length > 0) {
     return { errors };
   }
   return {
     details: {
       holderName,
       cardNumber,
-      expiryMonth,
-      expiryYear,
+      expiryMonth: expiry.month,
+      expiryYear: expiry.year,
+      securityCode,
       color: input.color,
       notes: input.notes,
       tags: input.tags,

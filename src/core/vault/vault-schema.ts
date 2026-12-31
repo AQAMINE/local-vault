@@ -20,11 +20,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Only the form is checked: an unknown icon is shown as the first letter. */
 const ICON = /^[a-z0-9-]{0,40}$/;
 const CARD_NUMBER = /^\d{12,19}$/;
+const SECURITY_CODE = /^(\d{3,4})?$/;
 const COLOR = /^(#[0-9a-f]{6})?$/;
 
 export function createEmptyPayload(): VaultPayload {
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     passwords: [],
     creditCards: [],
     secureNotes: [],
@@ -111,7 +112,7 @@ function parsePassword(value: unknown): PasswordRecord {
   };
 }
 
-/** The exact key list also guarantees that a CVV or PIN can never be stored. */
+/** The exact key list also guarantees that a PIN can never be stored. */
 function parseCreditCard(value: unknown): CreditCardRecord {
   if (
     !hasExactKeys(value, [
@@ -120,6 +121,7 @@ function parseCreditCard(value: unknown): CreditCardRecord {
       "cardNumber",
       "expiryMonth",
       "expiryYear",
+      "securityCode",
       "color",
       "notes",
       "tags",
@@ -135,6 +137,7 @@ function parseCreditCard(value: unknown): CreditCardRecord {
     cardNumber: matching(value.cardNumber, CARD_NUMBER),
     expiryMonth: integer(value.expiryMonth, 1, 12),
     expiryYear: integer(value.expiryYear, 2000, 2100),
+    securityCode: matching(value.securityCode, SECURITY_CODE),
     color: matching(value.color, COLOR),
     notes: text(value.notes, MAX_NOTES_CHARS),
     tags: list(value.tags, MAX_TAGS, parseTag),
@@ -182,12 +185,12 @@ export function validatePayload(value: unknown): VaultPayload {
       "deletedNotes",
       "lastBackupAt",
     ]) ||
-    value.schemaVersion !== 6
+    value.schemaVersion !== 7
   ) {
     return invalid();
   }
   const payload: VaultPayload = {
-    schemaVersion: 6,
+    schemaVersion: 7,
     passwords: list(value.passwords, MAX_RECORDS, parsePassword),
     creditCards: list(value.creditCards, MAX_RECORDS, parseCreditCard),
     secureNotes: list(value.secureNotes, MAX_RECORDS, parseSecureNote),

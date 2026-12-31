@@ -26,14 +26,14 @@ test("the complete workflow, from creating a vault to reopening it twice", async
     await fill(page, {
       "Name on card": name,
       "Card number": number,
-      "Expiry month": "12",
-      "Expiry year": "2035",
+      "Expiration date": "12/35",
+      "Security code (CVV)": "7391",
     });
     await click(page, "Add");
   }
 
   const first = await exportVault(page);
-  for (const secret of ["bank-secret", "4111111111111111", "Amina", MASTER]) {
+  for (const secret of ["bank-secret", "4111111111111111", "Amina", "7391", MASTER]) {
     expect(first.toString()).not.toContain(secret);
   }
   await click(page, "Lock");
@@ -65,9 +65,12 @@ test("the complete workflow, from creating a vault to reopening it twice", async
   await expect(card).toContainText("12/2035");
   await card.getByRole("button", { name: "Show card number" }).click();
   await expect(card).toContainText("3782 8224 6310 005");
+  await expect(card).not.toContainText("7391");
+  await card.getByRole("button", { name: "Show security code" }).click();
+  await expect(card).toContainText("7391");
 
   await card.getByRole("button", { name: "Edit" }).click();
-  await fill(page, { "Expiry year": "2036" });
+  await fill(page, { "Expiration date": "12/36" });
   await click(page, "Apply changes");
   await expectState(page, "Unsaved changes");
 

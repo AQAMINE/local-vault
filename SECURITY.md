@@ -94,6 +94,9 @@ secret there. Everything is encrypted in the file.
 - **Password manager:** the browser may offer to save the master password. Refuse, because it would then
   be stored outside this application.
 
+- **Security code of a card (CVV):** the application can store it if you type it. It is encrypted like the card
+  number, and hidden until you show it. But the code exists to prove that you hold the card: with it, somebody
+  who opens your vault has all they need to pay online. Leave it empty to avoid that. There is no field for a PIN.
 - **Cards:** the fields of a new card tell the browser what they are, so that it can fill them in or scan a
   card. The browser may then also offer to save that card. Refuse, for the same reason. The application
   cannot prevent the question.

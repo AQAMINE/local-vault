@@ -33,6 +33,22 @@
   gap: 4px;
 }
 
+.code {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: 8px;
+  color: var(--ink-muted);
+}
+
+.code code {
+  min-width: 48px;
+  margin-inline-start: 8px;
+  color: var(--ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
 .spacer {
   flex: 1;
 }
