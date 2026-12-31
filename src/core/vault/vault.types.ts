@@ -29,6 +29,8 @@ export interface CreditCardRecord {
   readonly cardNumber: string;
   readonly expiryMonth: number;
   readonly expiryYear: number;
+  /** The background, such as "#1f56c5", or "" for a drawing. */
+  readonly color: string;
   readonly notes: string;
   readonly tags: readonly string[];
   readonly createdAt: string;
@@ -53,7 +55,7 @@ export interface Deleted<T> {
 
 /** The decrypted content of a vault. */
 export interface VaultPayload {
-  readonly schemaVersion: 4;
+  readonly schemaVersion: 5;
   readonly passwords: readonly PasswordRecord[];
   readonly creditCards: readonly CreditCardRecord[];
   readonly secureNotes: readonly SecureNoteRecord[];

@@ -1,0 +1,84 @@
+.label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drawing,
+.other,
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.drawing {
+  padding: 0 16px;
+}
+
+.swatch {
+  width: 42px;
+  padding: 4px;
+}
+
+.swatch circle {
+  stroke: var(--line-strong);
+}
+
+.other {
+  gap: 8px;
+  padding-inline: 5px 16px;
+}
+
+.other input {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.other input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.other input::-webkit-color-swatch {
+  border: 0;
+}
+
+.drawing:hover,
+.other:hover,
+.swatch:hover {
+  border-color: var(--line-strong);
+}
+
+.active,
+.active:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.drawing.active,
+.other.active {
+  color: var(--accent);
+}
+
+.other:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

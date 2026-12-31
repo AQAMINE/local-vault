@@ -72,3 +72,26 @@ export const OLD_VAULT_3_FILE = JSON.stringify({
   },
   ciphertext: "oydDv2v2OE6a4Sckq/MZB8FZFNbLkMNHYUExzzHpcZOgcmal1sbG28qfHUBF/fmQWs7/Zbml6HGalRVXLqEBpELa7s1YHmaf/qgqLJbro2k16Y5npuvgqABbxxlKuFYmh143aYiSQzLdXAnZ7sYYQAY43QU0hKzBesfAOHu4aQBA+ik8rseNNpzX55Tjsh9q53qwOi3jfnsBrrO5b4qbMMuOnF4cnCdSrv6PMNIo4gL0aMrMw+KdyzPVFIS0smjUW833YBr2yiQufqWnH03ocuAWt9hEUxosXt6/mGJvE++10uGMOlFg2Z1QO9tcFX9FcGzPyDsHT209tSFK8ZUeaYK6ONcOOsH1W/H8BWUGLcg9zavsQOXifIK1udmWaEAoUlTQ9VLMV2oA0Hgpzv5D/8awQb4eWETPYLkv2rX5GDlABvhHjOJ5pR2XbngRBWsfbx9d3ou0r7+DRRdZG7Q4A2iVTnv4tVw6vCikfmODf8djdJwLXgOmW0R08XC8MaOOjTgUro5ujaxSMRGJWDAHDzLPAwD7DI/I/Xh6t23tKSIWppcACyplomKlkI76wlN0ipOa+xhmCJr++x5/KqDkI17dvH6n8qXZxmEgIb1ImkPENjzxKB7WGlBZKz47K11tC/4XTMTNYicrAsltbvpenA5mcRIDeS0Q+mDf8NMLr02ycUI/8qA9tn9+8OJsj+xIHAteR3EYEliaVxexlVh5kLD/SKp5fdy8LGwDZt2Zpk55Wa1gObNTdOMuoyWB1K50Eil22F5piVv4/au8zlPqXi/oNSmTtQoRkow1CqdTjepgkXzhGopYtBQ2chmAWKmCAzN1m7HvSIc8enD/kWFT9I+4ZwBk5fzc+Ny7yGklkBtqoP4peMrd3Wgl2qBNC8VwGVW8k5rvFkGv6tHvMoO3EdG3l3MysZaZqJCe8qfbVDioE9hkBNlO2n0Fy5KMDr5xtM88cvcIPD5tmTuveLHrGYfhvnZSrniGVSTA8ZOE82FKJEyfh5A1uqJx1wiuHzWYnWpru+mRHRNrxx7EDEEwl3QQGah5nUYcEF54szLFJVFpQc4coqj7KXeeFyxyzuT0vgd7FXyoeG5FvGAKULorpAfT4ge1hg/3bJm09tAHJk80nUfCxMFYpL3wvKzM2OVZLrFYGl6FJkC2AMvrstkodRo6aZvvfkOmqMU9nrCHc0pXSY3iBpLyfM8KMVLSCNRKU6o1DmppqN8wmSIGTBmXDQ4wMfPCcVrZQE9nIjxAkrwbSofG4w/CFP0s1nyB0YSFB74xQXycWKDAwnFnWPbowc1nwwtY7SMOtWRNZ+QMlHSR1Io31Xqaco1ti1CCH2DluXer4NciEgOK3gjCMy/aFYyoEqLwjMLh96fVMNrEbsh9aTME3pZGqLIdSiUkI1cFlZbyTJwLWtnrp0SeGYeJshvCutBhfFZx1gkqhHBDUWjL8OIZwp2ktpW/27E="
 });
+
+/** The same for content version 4: one card with a tag, and one card in the trash. */
+export const OLD_VAULT_4_PASSWORD = "copper heron reads letters";
+
+export const OLD_VAULT_4_FILE = JSON.stringify({
+  format: "MYVAULT",
+  version: 1,
+  kdf: {
+    algorithm: "Argon2id",
+    salt: "QCm9lQJfXaPfjHDKYJcCfw==",
+    parameters: {
+      memoryCost: 65536,
+      timeCost: 3,
+      parallelism: 1
+    }
+  },
+  encryption: {
+    algorithm: "AES-256-GCM",
+    nonce: "9dzbdFLQKx5Kx2B4",
+    tagLength: 128
+  },
+  ciphertext: "vw0J3dnGBAmGgmir4xdWJuMIgAyeKolaP4jrxGXxyJu+GsKPuVV8PWD7DbYEMK7Q499rQ99LHhqx4BfhkNP8H242O0jWDmIpTW9wNxRF/U65AIw0yF20artYxTaU2MJ7No11zZZ6B0UAe6KO+jdSpID86YaNKPD5z2pxf4ElgCxfkF6SgsDfBXnzV6TboGssGqJjtF6IqWS/R6PyH0hwXMqPjvphN8kRvKxTp/7x8xaQ0lkRql9TUBdtHh83DSPbMOh++a4U9rJjjS9tdfNti9xmDNI1gBcRK+9KN+EhNX/ea6KWuAZlaD5gX5/OPqlmwqpkg6gTZ07zLwG7S+LH+Hc9tpDpuV2STLI8AvTYlsUXoNAwBZnCFDLyuDaLOjXQId4IqK9XRoDFuba0pXtlxrRa5hsfXLQtCif8OybiZ3xWx5/4qqxwUymTQ9b6wqgMIBTrA1BKPVBMjVu5zsd4A9+hxA+yMfo2PoJ+fQsTbL6eLhBxOnPO+vzAQCHKAKcQZTBAX8sEHs0XKBNU7udjR8isPHP6f74Xfrkg/sIqkOQQlVhr1d+n7pQ8J+OCacygzBq6ATKQlxQ5eFHbJt5na9ASVTCIbFWfWd2/pZuNR0Q0eSbEwKwK/cCYcuAL3FaKZhIwk5rNJqsrElkYa+fehZe4LdjYkua4wx4wTQusqAsXN1GQ9jAdMKi9wsiFMawcptPTl4gJ6mlmj8n8ZMeGjrhKykQNkXsq79leSCyMVGRKVjaR3wnhKoGsJzzGrhB5s/PzEXCcoglVYShBuZ87cF7kuBUMOPj+S/VcrnJha+Mr5E0xxFtPzoH22stgFJSzZfkPKJqORIFz70u5qIpx5DEKDXayIh57ajAtJnNOT62nKUE3uiwxYgHCqc2pOuTuxh/AZUHRnAndUA3SHxAReqhCmCQEjwWtXSJB4ykmH0tCk8M3"
+});

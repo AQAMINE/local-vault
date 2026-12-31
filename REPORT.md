@@ -98,6 +98,16 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   the vault is still at version 4. 289 unit tests and 29 browser tests pass on Linux, and the import
   also passes in Firefox and WebKit on Linux.
 
+- Cards (2026-12-31): the fields of a new card carry the marks that browsers look for, so that Safari's card
+  scan can also fill in the name and the expiry date. **Not tested on an iPhone:** Apple does not publish how the scan
+  chooses its fields. A card can have a color, chosen by hand or taken with the camera.
+- **Changed security header:** `Permissions-Policy` now has `camera=(self)` instead of `camera=()`, only for that
+  color. A photo through a file field would not need it, but iOS then writes the photo to a temporary file.
+  The live picture stays in memory. Tested in Chromium with a film in place of a camera: the color is
+  right, and the camera stops when the window closes. Not tested with a real camera.
+- The content of the vault is now at version 5. Files of versions 1 to 4 still open. After a save, an older copy
+  of the application refuses the file. 300 unit tests and 30 browser tests pass on Linux.
+
 ## Second security review (2026-12-29)
 
 We read all the code again and fixed three problems:

@@ -20,10 +20,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Only the form is checked: an unknown icon is shown as the first letter. */
 const ICON = /^[a-z0-9-]{0,40}$/;
 const CARD_NUMBER = /^\d{12,19}$/;
+const CARD_COLOR = /^(#[0-9a-f]{6})?$/;
 
 export function createEmptyPayload(): VaultPayload {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     passwords: [],
     creditCards: [],
     secureNotes: [],
@@ -119,6 +120,7 @@ function parseCreditCard(value: unknown): CreditCardRecord {
       "cardNumber",
       "expiryMonth",
       "expiryYear",
+      "color",
       "notes",
       "tags",
       "createdAt",
@@ -133,6 +135,7 @@ function parseCreditCard(value: unknown): CreditCardRecord {
     cardNumber: matching(value.cardNumber, CARD_NUMBER),
     expiryMonth: integer(value.expiryMonth, 1, 12),
     expiryYear: integer(value.expiryYear, 2000, 2100),
+    color: matching(value.color, CARD_COLOR),
     notes: text(value.notes, MAX_NOTES_CHARS),
     tags: list(value.tags, MAX_TAGS, parseTag),
     createdAt: timestamp(value.createdAt),
@@ -178,12 +181,12 @@ export function validatePayload(value: unknown): VaultPayload {
       "deletedNotes",
       "lastBackupAt",
     ]) ||
-    value.schemaVersion !== 4
+    value.schemaVersion !== 5
   ) {
     return invalid();
   }
   const payload: VaultPayload = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     passwords: list(value.passwords, MAX_RECORDS, parsePassword),
     creditCards: list(value.creditCards, MAX_RECORDS, parseCreditCard),
     secureNotes: list(value.secureNotes, MAX_RECORDS, parseSecureNote),

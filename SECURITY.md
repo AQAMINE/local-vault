@@ -94,6 +94,17 @@ secret there. Everything is encrypted in the file.
 - **Password manager:** the browser may offer to save the master password. Refuse, because it would then
   be stored outside this application.
 
+- **Cards:** the fields of a new card tell the browser what they are, so that it can fill them in or scan a
+  card. The browser may then also offer to save that card. Refuse, for the same reason. The application
+  cannot prevent the question.
+
+## Camera
+
+The camera is used only if you ask for the color of a card, and only while that window is open. The browser
+asks for permission first. The application reduces the picture to 24 by 15 points in memory, where no text can
+be read, and keeps only one color. It never makes a file of it, and it has no network access to send it. The
+headers allow the camera for this application only (`camera=(self)`), not for other sites.
+
 ## Automatic lock
 
 The vault locks after 1, 5, 15 or 30 minutes without input (5 by default), also when the computer

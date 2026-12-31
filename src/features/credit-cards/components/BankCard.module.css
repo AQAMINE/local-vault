@@ -23,6 +23,14 @@
   filter: grayscale(0.85) brightness(0.8);
 }
 
+.light {
+  color: #14201a;
+}
+
+.light .brand {
+  text-shadow: none;
+}
+
 .top {
   position: absolute;
   top: 6.5cqw;

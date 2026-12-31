@@ -8,6 +8,8 @@ import {
   OLD_VAULT_2_PASSWORD,
   OLD_VAULT_3_FILE,
   OLD_VAULT_3_PASSWORD,
+  OLD_VAULT_4_FILE,
+  OLD_VAULT_4_PASSWORD,
   OLD_VAULT_FILE,
   OLD_VAULT_PASSWORD,
 } from "../fixtures/old-vault";
@@ -43,7 +45,7 @@ test("a vault with content version 2 still opens", async () => {
   expect(manager.getSnapshot()).toMatchObject({
     isDirty: false,
     payload: {
-      schemaVersion: 4,
+      schemaVersion: 5,
       passwords: [{ title: "From version 0.2", icon: "github", password: "old-secret" }],
       creditCards: [{ holderName: "Test Holder" }],
       deletedPasswords: [],
@@ -59,12 +61,27 @@ test("a vault with content version 3 still opens, with its history and trash", a
   await manager.unlock(OLD_VAULT_3_PASSWORD);
   vi.useRealTimers();
   expect(manager.getSnapshot().payload).toMatchObject({
-    schemaVersion: 4,
+    schemaVersion: 5,
     passwords: [{ password: "second-secret", history: [{ password: "first-secret" }], tags: [] }],
     creditCards: [{ holderName: "Test Holder", tags: [] }],
     secureNotes: [],
     deletedPasswords: [{ record: { title: "In the trash", tags: [] } }],
     deletedNotes: [],
+  });
+});
+
+test("a vault with content version 4 still opens, and its cards have no color", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-31T12:00:00Z"), toFake: ["Date"] });
+  const manager = await load(OLD_VAULT_4_FILE);
+  await manager.unlock(OLD_VAULT_4_PASSWORD);
+  vi.useRealTimers();
+  expect(manager.getSnapshot()).toMatchObject({
+    isDirty: false,
+    payload: {
+      schemaVersion: 5,
+      creditCards: [{ holderName: "Amina", color: "", tags: ["Bank"] }],
+      deletedCards: [{ record: { holderName: "Karim", color: "" } }],
+    },
   });
 });
 

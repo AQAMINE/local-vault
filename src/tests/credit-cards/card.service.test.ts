@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { deleteRecord } from "../../core/vault/vault-trash";
 import { createEmptyPayload, validatePayload } from "../../core/vault/vault-schema";
 import type { CardDetails, CardInput } from "../../features/credit-cards/card.types";
+import { mainColor } from "../../features/credit-cards/card-color";
 import {
   parseCardInput,
   parseCardNumber,
@@ -13,6 +14,7 @@ import {
   findCards,
   formatCardNumber,
   isExpired,
+  isLightColor,
   maskCardNumber,
 } from "../../features/credit-cards/services/card.service";
 
@@ -24,6 +26,7 @@ const details = (change: Partial<CardDetails> = {}): CardDetails => ({
   cardNumber: VISA,
   expiryMonth: 12,
   expiryYear: 2030,
+  color: "",
   notes: "",
   tags: [],
   ...change,
@@ -34,6 +37,7 @@ const input = (change: Partial<CardInput> = {}): CardInput => ({
   cardNumber: "4111 1111-1111 1111",
   expiryMonth: "12",
   expiryYear: "2030",
+  color: "",
   notes: "",
   tags: [],
   ...change,
@@ -102,11 +106,40 @@ describe("card number", () => {
   });
 });
 
+describe("card color", () => {
+  /** Pixels of the given colors, each as many times as asked. */
+  const pixels = (...parts: [amount: number, red: number, green: number, blue: number][]) =>
+    parts.flatMap(([amount, ...color]) =>
+      Array.from({ length: amount }, () => [...color, 255]).flat(),
+    );
+
+  test("takes the largest color, not the text or the chip", () => {
+    expect(mainColor(pixels([90, 255, 255, 255], [200, 20, 60, 160], [70, 230, 200, 110]))).toBe(
+      "#143ca0",
+    );
+  });
+
+  test("takes the middle of light and shadow on one card", () => {
+    expect(mainColor(pixels([50, 180, 30, 40], [50, 200, 40, 50], [20, 0, 0, 0]))).toBe("#be232d");
+  });
+
+  test("knows which colors need dark text", () => {
+    expect(["#f3f1ea", "#b9bec6", "#c9a24a"].every(isLightColor)).toBe(true);
+    expect(["#1b1d22", "#1f56c5", "#b8242f", "#0f7a52"].some(isLightColor)).toBe(false);
+  });
+});
+
 describe("form values", () => {
   test("cleans valid values", () => {
     expect(parseCardInput(input())).toEqual({ details: details() });
     expect(parseCardInput(input({ expiryMonth: "1", expiryYear: "31" }))).toEqual({
       details: details({ expiryMonth: 1, expiryYear: 2031 }),
+    });
+  });
+
+  test.each(["05/31", "05/2031", " 5 / 31 "])("accepts the whole date %s in the month", (text) => {
+    expect(parseCardInput(input({ expiryMonth: text, expiryYear: "" }))).toEqual({
+      details: details({ expiryMonth: 5, expiryYear: 2031 }),
     });
   });
 

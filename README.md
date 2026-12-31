@@ -63,6 +63,14 @@ Select the ones you want. Nothing is added before you press **Import** under the
 
 That file is not encrypted: save the vault, then delete the file and empty the trash of your computer.
 
+### Cards
+
+- **Scan with the browser:** on an iPhone, tap the card number and choose Safari's own card scan. The form
+  marks the number, the name and the expiry date for it. Check what it filled in: it can miss a name or a date
+  that is hard to read on the card.
+- **Color:** a card gets a drawing by default. You can choose a color instead, or take it from the real card
+  with the camera. Only the color is kept, never a picture.
+
 ### Notes and tags
 
 - **Notes** are for other secrets: a Wi-Fi code, a licence key or an ID number. The text is hidden until you

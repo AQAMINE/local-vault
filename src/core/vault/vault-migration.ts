@@ -1,6 +1,6 @@
 import { VaultError } from "./vault.types";
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 /** The function at key N turns a version N payload into version N + 1. */
 export type Migrations = Readonly<Record<number, (payload: object) => object>>;
@@ -17,9 +17,12 @@ function changeList(payload: object, name: string, change: (record: object) => o
 
 const addTags = (record: object) => ({ ...record, tags: [] });
 
-const addTagsToDeleted = (deleted: object) =>
+const addColor = (record: object) => ({ ...record, color: "" });
+
+/** The same change for a record that is in the trash. */
+const inTrash = (change: (record: object) => object) => (deleted: object) =>
   "record" in deleted && typeof deleted.record === "object" && deleted.record !== null
-    ? { ...deleted, record: addTags(deleted.record) }
+    ? { ...deleted, record: change(deleted.record) }
     : deleted;
 
 const MIGRATIONS: Migrations = {
@@ -42,10 +45,13 @@ const MIGRATIONS: Migrations = {
     let next = payload;
     for (const name of ["passwords", "creditCards"]) next = changeList(next, name, addTags);
     for (const name of ["deletedPasswords", "deletedCards"]) {
-      next = changeList(next, name, addTagsToDeleted);
+      next = changeList(next, name, inTrash(addTags));
     }
     return { ...next, secureNotes: [], deletedNotes: [] };
   },
+  // Version 5 added the color of a card.
+  4: (payload) =>
+    changeList(changeList(payload, "creditCards", addColor), "deletedCards", inTrash(addColor)),
 };
 
 /** Upgrades an older payload one version at a time. Validate the result afterwards. */
