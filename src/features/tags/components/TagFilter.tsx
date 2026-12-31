@@ -17,6 +17,7 @@ export function TagFilter({ records, value, onChange, hasFavorites = false }: Pr
   return (
     <Choice<ListFilter>
       label={t.common.show}
+      isOneLine
       options={[
         { value: "all", label: t.common.all },
         ...(hasFavorites

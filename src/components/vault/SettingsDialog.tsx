@@ -3,6 +3,7 @@ import { LOCK_DELAYS_MINUTES } from "../../hooks/useInactivityLock";
 import { CLEAR_DELAYS_SECONDS } from "../../hooks/useSecretClipboard";
 import { useLanguage, useTexts } from "../../i18n/LanguageProvider";
 import { LANGUAGE_NAMES, LANGUAGES } from "../../i18n/languages";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { SHORTCUTS } from "../../hooks/useShortcuts";
 import { Button } from "../common/Button";
 import { Choice } from "../common/Choice";
@@ -23,6 +24,7 @@ interface Props {
 export function SettingsDialog(props: Props) {
   const t = useTexts();
   const { language, choose } = useLanguage();
+  const isPhone = useIsPhone();
   return (
     <Modal title={t.settings.title} icon="settings" onClose={props.onClose}>
       <div className={styles.settings}>
@@ -78,25 +80,27 @@ export function SettingsDialog(props: Props) {
             </Button>
           </div>
         )}
-        <div>
-          <p className={styles.label}>{t.settings.shortcuts}</p>
-          <dl className={styles.shortcuts}>
-            {(
-              [
-                [t.settings.shortcutSearch, SHORTCUTS.search],
-                [t.settings.shortcutSave, SHORTCUTS.save],
-                [t.settings.shortcutLock, SHORTCUTS.lock],
-              ] as const
-            ).map(([name, { label }]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>
-                  <kbd dir="ltr">{label}</kbd>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {!isPhone && (
+          <div>
+            <p className={styles.label}>{t.settings.shortcuts}</p>
+            <dl className={styles.shortcuts}>
+              {(
+                [
+                  [t.settings.shortcutSearch, SHORTCUTS.search],
+                  [t.settings.shortcutSave, SHORTCUTS.save],
+                  [t.settings.shortcutLock, SHORTCUTS.lock],
+                ] as const
+              ).map(([name, { label }]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>
+                    <kbd dir="ltr">{label}</kbd>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
       </div>
     </Modal>
   );

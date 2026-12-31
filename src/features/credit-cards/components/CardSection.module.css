@@ -3,18 +3,6 @@
   gap: 20px;
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.title {
-  font-size: 32px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -23,6 +11,7 @@
 
 .item {
   display: grid;
+  position: relative;
   align-content: start;
   gap: 8px;
   max-width: 420px;
@@ -66,4 +55,20 @@
   align-items: center;
   gap: 8px;
   color: var(--ink-muted);
+}
+
+@media (max-width: 720px) {
+  .section {
+    gap: 16px;
+  }
+
+  .grid {
+    gap: 14px;
+    justify-items: center;
+  }
+
+  .item {
+    width: 100%;
+    border-radius: 18px;
+  }
 }

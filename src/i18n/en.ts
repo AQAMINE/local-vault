@@ -8,6 +8,7 @@ export const en = {
   locale: "en-GB",
 
   common: {
+    open: (name: string) => `Open ${name}`,
     cancel: "Cancel",
     close: "Close",
     dismiss: "Dismiss",
@@ -30,6 +31,7 @@ export const en = {
   },
 
   nav: {
+    menu: "Menu",
     vault: "Vault",
     passwords: "Passwords",
     cards: "Credit cards",
@@ -44,7 +46,7 @@ export const en = {
 
   start: {
     title: "Your passwords and cards, in one file you keep.",
-    text: "The file is encrypted on this computer with your master password. Nothing is sent anywhere.",
+    text: "The file is encrypted on this device with your master password. Nothing is sent anywhere.",
     locked: "Locked",
     lockedWithDraft: "Locked. Your unsaved changes are kept, encrypted, until you close this page.",
     unlock: "Unlock",
@@ -207,7 +209,7 @@ export const en = {
     auto: "Auto",
     light: "Light",
     dark: "Dark",
-    autoHint: "Auto is dark from 19:00 to 07:00, by your computer’s clock.",
+    autoHint: "Auto is dark from 19:00 to 07:00, by the clock of your device.",
     lockDelay: "Lock when inactive for",
     minutes: (amount: number) => `${amount} min`,
     clearDelay: "Clear copied secrets after",
@@ -363,7 +365,7 @@ export const en = {
 
   health: {
     title: "Password health",
-    text: "Change a password on the website first, then here. Everything is checked on this computer.",
+    text: "Change a password on the website first, then here. Everything is checked on this device.",
     checking: "Checking your passwords…",
     filter: "Filter",
     weak: "Weak",
@@ -406,7 +408,7 @@ export const en = {
 
   import: {
     title: "Import passwords",
-    text: "From a CSV file made by Chrome, Edge, Firefox or Safari. It is read on this computer only.",
+    text: "From a CSV file made by Chrome, Edge, Firefox or Safari. It is read on this device only.",
     steps: [
       "In Chrome, open the menu, then Passwords and autofill, Google Password Manager.",
       "Open Settings there, and next to Export passwords, choose Download file.",

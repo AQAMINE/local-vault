@@ -94,3 +94,64 @@
     padding: 24px 0 48px;
   }
 }
+
+@media (max-width: 720px) {
+  .start {
+    gap: 28px;
+    padding: 8px 0 0;
+  }
+
+  .intro {
+    gap: 18px;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+
+  .text {
+    font-size: 16px;
+  }
+
+  /* First a look at what the application is, then the buttons near the thumb. */
+  .cards {
+    order: -1;
+    padding-top: 56px;
+  }
+
+  .card {
+    width: 260px;
+  }
+
+  .card:nth-child(1) {
+    transform: translateY(-56px) scale(0.86);
+  }
+
+  .card:nth-child(2) {
+    transform: translateY(-28px) scale(0.93);
+  }
+
+  .buttons,
+  .locked {
+    display: grid;
+  }
+
+  .locked {
+    grid-template-columns: auto 1fr;
+  }
+
+  .locked > button {
+    grid-column: 1 / -1;
+  }
+
+  .buttons > button,
+  .locked > button {
+    min-height: 54px;
+    font-size: 16px;
+  }
+
+  /* A vault that waits for its password needs no introduction. */
+  .start:has(.locked) .cards {
+    display: none;
+  }
+}

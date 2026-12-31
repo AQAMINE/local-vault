@@ -8,7 +8,7 @@ import { PasswordHistory } from "./PasswordHistory";
 import { PasswordIcon } from "./PasswordIcon";
 import styles from "./PasswordSection.module.css";
 
-interface Props {
+export interface PasswordItemProps {
   record: PasswordRecord;
   onCopy: (text: string, label: string) => void;
   onToggleFavorite: () => void;
@@ -17,7 +17,7 @@ interface Props {
   onRestore: (old: OldPassword) => void;
 }
 
-export function PasswordItem(props: Props) {
+export function PasswordItem(props: PasswordItemProps) {
   const { record, onCopy, onToggleFavorite, onEdit, onDelete, onRestore } = props;
   const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);

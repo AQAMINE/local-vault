@@ -12,6 +12,8 @@ interface Props<T> {
   label: string;
   /** Shows the label above the options. Otherwise only screen readers get it. */
   hasVisibleLabel?: boolean;
+  /** Keeps the options on one line on a phone, to push aside with a finger. */
+  isOneLine?: boolean;
   options: readonly Option<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -22,7 +24,7 @@ export function Choice<T extends string | number>(props: Props<T>) {
   return (
     <div role="group" aria-label={props.label}>
       {props.hasVisibleLabel && <p className={styles.label}>{props.label}</p>}
-      <div className={styles.options}>
+      <div className={classes(styles.options, props.isOneLine && styles.oneLine)}>
         {props.options.map(({ value, label, icon }) => (
           <button
             key={value}

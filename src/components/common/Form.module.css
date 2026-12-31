@@ -103,3 +103,37 @@ dialog > .actions {
     flex: 1 1 auto;
   }
 }
+
+@media (max-width: 720px) {
+  .form {
+    margin-top: 12px;
+  }
+
+  dialog .actions {
+    position: sticky;
+    z-index: 1;
+    /* The space below the content belongs to this bar. */
+    bottom: calc(-1 * var(--sheet-end));
+    flex-wrap: nowrap;
+    margin: 6px calc(-1 * var(--sheet-side)) calc(-1 * var(--sheet-end));
+    padding: 12px var(--sheet-side) var(--sheet-end);
+    border-top: 1px solid var(--line);
+    background: var(--surface-raised);
+  }
+
+  dialog > .actions {
+    margin-top: 18px;
+  }
+
+  dialog .actions > [aria-pressed] {
+    flex: none;
+    align-self: center;
+  }
+
+  .actions > button:not([aria-pressed]) {
+    flex: 1 1 0;
+    min-height: 50px;
+    padding: 0 10px;
+    white-space: normal;
+  }
+}

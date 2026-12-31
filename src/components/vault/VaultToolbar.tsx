@@ -14,10 +14,7 @@ import styles from "./VaultToolbar.module.css";
 
 export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions: VaultActions }) {
   const t = useTexts();
-  const { isBusy, isDirty, payload } = vault;
-  const [isReminderHidden, setIsReminderHidden] = useState(false);
-  const reminder =
-    payload && !isReminderHidden && !vault.pendingExportName ? backupReminder(payload) : null;
+  const { isBusy, isDirty } = vault;
   return (
     <>
       <div role="toolbar" aria-label={t.toolbar.label} className={styles.toolbar}>
@@ -67,6 +64,30 @@ export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions
           </Button>
         </div>
       </div>
+      <VaultNotices vault={vault} actions={actions} />
+      {vault.pendingExportName && (
+        <Notice tone="info" title={t.toolbar.exportTitle(vault.pendingExportName)}>
+          <div className={styles.question}>
+            <span>{t.toolbar.exportText}</span>
+            <Button icon="circle-check" onClick={actions.confirmExport}>
+              {t.toolbar.exportConfirm}
+            </Button>
+          </div>
+        </Notice>
+      )}
+    </>
+  );
+}
+
+/** What the user should know about the file, on every screen. */
+export function VaultNotices({ vault, actions }: { vault: VaultSnapshot; actions: VaultActions }) {
+  const t = useTexts();
+  const { isBusy, payload } = vault;
+  const [isReminderHidden, setIsReminderHidden] = useState(false);
+  const reminder =
+    payload && !isReminderHidden && !vault.pendingExportName ? backupReminder(payload) : null;
+  return (
+    <>
       {vault.isPasswordChangePending && (
         <Notice tone="warning" title={t.toolbar.passwordTitle}>
           {t.toolbar.passwordText(vault.fileName)}
@@ -85,16 +106,6 @@ export function VaultToolbar({ vault, actions }: { vault: VaultSnapshot; actions
                 {t.toolbar.makeBackup}
               </Button>
             </div>
-          </div>
-        </Notice>
-      )}
-      {vault.pendingExportName && (
-        <Notice tone="info" title={t.toolbar.exportTitle(vault.pendingExportName)}>
-          <div className={styles.question}>
-            <span>{t.toolbar.exportText}</span>
-            <Button icon="circle-check" onClick={actions.confirmExport}>
-              {t.toolbar.exportConfirm}
-            </Button>
           </div>
         </Notice>
       )}

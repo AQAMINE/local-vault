@@ -63,6 +63,13 @@ Select the ones you want. Nothing is added before you press **Import** under the
 
 That file is not encrypted: save the vault, then delete the file and empty the trash of your computer.
 
+### On a phone
+
+- The pages, **Save** and the round **+** button are at the bottom, near the thumb. **Save** appears only when
+  something is not saved yet.
+- Tap an entry to see it, copy from it, change it or delete it. The password list also has a copy button.
+- Exporting a copy, opening another vault and the settings are in the menu at the top.
+
 ### Cards
 
 - **Scan with the browser:** on an iPhone, tap the card number and choose Safari's own card scan. The form

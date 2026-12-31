@@ -2,7 +2,8 @@
   width: min(1160px, 100%);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 0 24px 96px;
+  padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-right)) 96px
+    max(24px, env(safe-area-inset-left));
 }
 
 .content {
@@ -11,8 +12,14 @@
   padding-top: 10px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .page {
-    padding: 0 14px 96px;
+    /* The bar at the top adds the space for the camera itself. */
+    padding: 0 16px calc(170px + env(safe-area-inset-bottom));
+  }
+
+  .content {
+    gap: 16px;
+    padding-top: 18px;
   }
 }

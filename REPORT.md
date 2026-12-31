@@ -117,6 +117,10 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   owner then asked for it as an optional field. A PIN is still refused. The content of the vault is now at version 7.
   Files of versions 1 to 6 still open. After a save, an older copy of the application refuses the file.
   316 unit tests and 30 browser tests pass on Linux.
+- Phone layout (2026-12-31): screens up to 720 pixels wide have their own navigation at the bottom, short lists, and
+  windows that come from the bottom. The vault format and the security code did not change. Tested in Chromium with a
+  touch screen at 320, 360 and 390 pixels, in the three languages. **Not tested on an iPhone:** the position above
+  the keyboard and the space around the camera follow the browser's own values, but only a phone can confirm them.
 
 ## Second security review (2026-12-29)
 
