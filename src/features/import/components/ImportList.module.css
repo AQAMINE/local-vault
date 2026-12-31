@@ -1,0 +1,131 @@
+.block {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar p {
+  flex: 1;
+  min-width: 140px;
+}
+
+.list {
+  max-height: min(46dvh, 440px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 180px);
+  align-items: center;
+  gap: 0 12px;
+  padding-block: 8px;
+  padding-inline: 14px 6px;
+  /* Rows outside the visible part cost nothing. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 62px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.label input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.answers {
+  grid-column: 1 / -1;
+  padding-block: 6px 4px;
+  padding-inline-start: 32px;
+}
+
+.all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--lavender);
+  border-radius: var(--radius);
+  background: var(--lavender-soft);
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  min-height: 30px;
+  padding: 2px 12px;
+  border: 1px solid var(--lavender);
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  color: var(--lavender);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.same {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.secret {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+}
+
+.password {
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .secret {
+    grid-column: 1 / -1;
+    padding-inline-start: 32px;
+  }
+}

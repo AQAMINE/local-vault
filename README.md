@@ -49,9 +49,19 @@ something changed since. **Export a copy** makes one: keep it on another device,
 
 ### Import from a browser
 
-**Import** reads the CSV file that Chrome, Edge, Firefox or Safari makes. It skips passwords that are
-already in the vault. That file is not encrypted: save the vault, then delete the file and empty the
-trash of your computer.
+**Import** reads the CSV file that Chrome, Edge, Firefox or Safari makes, and lists every password in it.
+Select the ones you want. Nothing is added before you press **Import** under the list.
+
+- An account counts as a **duplicate** if the website and the username are the same. `www.` and capital
+  letters do not matter. Rest the mouse on it, or press **Duplicate**, to compare both versions.
+- Every duplicate has three buttons: **Replace** (the old password stays under **Old passwords**), **Keep
+  both**, or **Do not import**. The line above the list answers for all the duplicates that are shown. If a
+  selected duplicate has no answer yet, the application asks before it imports.
+- **Identical** means that your vault already has the same password for that account. It is not imported
+  unless you choose so.
+- Several browser profiles: choose **Import another file** after each one.
+
+That file is not encrypted: save the vault, then delete the file and empty the trash of your computer.
 
 ### Notes and tags
 

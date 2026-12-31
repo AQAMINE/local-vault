@@ -52,6 +52,123 @@ empty.example,https://empty.example/,me,,
   await expect(page.getByRole("listitem", { name: "netflix.com" })).toContainText("Weak");
 });
 
+test("choose what to import, and compare the duplicates", async ({ page }) => {
+  await createVault(page);
+  await addPassword(page, "Mine", "mine");
+  await click(page, "Import");
+  await chooseCsv(
+    page,
+    `name,url,username,password,note
+example.com,https://www.example.com/,me,from-chrome,
+shop.example,https://shop.example/,me,old-one,
+shop.example,https://www.shop.example/,me,"right,""one",
+bank.example,https://bank.example/,me,bank-secret,
+forum.example,https://forum.example/,me,forum-secret,
+`,
+  );
+  const dialog = page.getByRole("dialog");
+  const row = (name: string) => dialog.getByRole("listitem").filter({ hasText: name });
+  await expect(dialog.getByRole("listitem")).toHaveCount(5);
+  await expect(dialog).toContainText("4 of 5 selected");
+  const known = row("www.example.com");
+  await expect(dialog).not.toContainText("In your vault");
+  await known.hover();
+  await expect(known).toContainText("In your vault");
+  await expect(known).not.toContainText("mine");
+  await known.getByRole("button", { name: "Show password" }).click();
+  await expect(known.locator("[popover]")).toContainText(/from-chrome.*Mine.*mine/s);
+  await known.getByRole("button", { name: "Hide password" }).click();
+  await dialog.getByRole("searchbox").hover();
+  await expect(known).not.toContainText("In your vault");
+  // Without a mouse. Escape closes the comparison first.
+  await known.getByRole("button", { name: "Duplicate" }).press("Enter");
+  await expect(known).toContainText("In your vault");
+  await page.keyboard.press("Escape");
+  await expect(known).not.toContainText("In your vault");
+  await click(page, "Duplicates 1");
+  await expect(dialog.getByRole("listitem")).toHaveCount(1);
+  await click(page, "All 5");
+  await expect(dialog).not.toContainText(/old-one|bank-secret/);
+
+  const second = row("shop.example").nth(1);
+  await second.getByRole("button", { name: "Show password" }).click();
+  await expect(second).toContainText('right,"one');
+  await click(page, "Select none");
+  await expect(button(page, "Import 0 passwords")).toBeDisabled();
+  await click(page, "Select all");
+  await row("shop.example").first().getByRole("checkbox").uncheck();
+  await second.getByRole("checkbox").check();
+  await dialog.getByRole("searchbox").fill("forum");
+  await row("forum.example").getByRole("checkbox").uncheck();
+  await click(page, "Import 3 passwords");
+  await expect(dialog).toContainText("Duplicate 1 of 1");
+  await expect(dialog).toContainText("Mine");
+  await page.keyboard.press("Escape");
+  await click(page, "Import 3 passwords");
+  await dialog.getByRole("button", { name: /^Replace/ }).click();
+  await expect(dialog).toContainText("1 password was replaced");
+
+  // A second profile with the same accounts.
+  await click(page, "Import another file");
+  await chooseCsv(
+    page,
+    "name,url,username,password\nbank,https://bank.example/x,ME,other\nshop,shop.example,me,s\nmine,example.com,me,m\nnew.example,https://new.example/,me,n",
+  );
+  await expect(dialog).toContainText("4 of 4 selected");
+  await click(page, "Import 4 passwords");
+  await expect(dialog).toContainText("Duplicate 1 of 3");
+  await dialog.getByRole("button", { name: /^Keep both/ }).click();
+  await expect(dialog).toContainText("Duplicate 2 of 3");
+  await dialog.getByRole("checkbox", { name: "Do the same for the other duplicate" }).check();
+  await dialog.getByRole("button", { name: /^Do not import/ }).click();
+  await expect(dialog).toContainText("2 passwords were added");
+  await click(page, "Done");
+
+  await expect(page.getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByRole("listitem", { name: "forum.example" })).toHaveCount(0);
+  const mine = page.getByRole("listitem", { name: "Mine" });
+  await mine.getByRole("button", { name: "Show password" }).click();
+  await expect(mine).toContainText("from-chrome");
+  await expect(mine).toContainText("Old passwords (1)");
+  const shop = page.getByRole("listitem", { name: "shop.example" });
+  await shop.getByRole("button", { name: "Show password" }).click();
+  await expect(shop).toContainText('right,"one');
+});
+
+test("every duplicate has its answers on the row, also an identical one", async ({ page }) => {
+  await createVault(page);
+  await click(page, "Import");
+  const header = "name,url,username,password\n";
+  await chooseCsv(page, `${header}a,a.example,me,1\nb,b.example,me,2\nc,c.example,me,3`);
+  await click(page, "Import 3 passwords");
+  await click(page, "Import another file");
+  await chooseCsv(page, `${header}a,a.example,me,1\nb,b.example,me,2b\nc,c.example,me,3c`);
+
+  const dialog = page.getByRole("dialog");
+  const row = (name: string) => dialog.getByRole("listitem").filter({ hasText: `${name}.example` });
+  const answer = (name: string, text: string) => row(name).getByRole("button", { name: text });
+  await expect(answer("a", "Do not import")).toHaveAttribute("aria-pressed", "true");
+  await expect(row("a").getByRole("checkbox")).not.toBeChecked();
+  await answer("a", "Keep both").click();
+  await expect(row("a").getByRole("checkbox")).toBeChecked();
+
+  // One click for the two with another password, then a different answer for one of them.
+  const all = dialog.getByRole("group", { name: "For the 2 duplicates with another password:" });
+  await all.getByRole("button", { name: "Replace" }).click();
+  await expect(answer("b", "Replace")).toHaveAttribute("aria-pressed", "true");
+  await answer("c", "Do not import").click();
+  await expect(row("c").getByRole("checkbox")).not.toBeChecked();
+  // Selected again without an answer, so it is the only one with a question.
+  await row("c").getByRole("checkbox").check();
+  await click(page, "Import 3 passwords");
+  await expect(dialog).toContainText("c.example");
+  await dialog.getByRole("button", { name: /^Do not import/ }).click();
+  await expect(dialog).toContainText("1 password was added");
+  await expect(dialog).toContainText("1 password was replaced");
+  await click(page, "Done");
+  await expect(page.getByRole("listitem")).toHaveCount(4);
+});
+
 test("the trash and old passwords survive saving, and can be restored", async ({ page }) => {
   await createVault(page);
   await addPassword(page, "Mail", "first-secret");

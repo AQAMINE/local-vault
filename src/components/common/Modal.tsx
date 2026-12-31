@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { useTexts } from "../../i18n/LanguageProvider";
 import { IconButton } from "./Button";
+import { classes } from "./classes";
 import { Icon, type IconName } from "./Icon";
 import styles from "./Modal.module.css";
 
@@ -9,6 +10,8 @@ interface Props {
   icon: IconName;
   /** A short sentence under the title. */
   description?: ReactNode;
+  /** For windows with a list. */
+  isWide?: boolean;
   /** Called for the close button and the Escape key. The parent decides what happens. */
   onClose: () => void;
   children: ReactNode;
@@ -18,7 +21,7 @@ interface Props {
  * Uses the browser's own dialog, which keeps the keyboard focus inside and makes
  * the page behind it unusable. Mark the first field with data-autofocus.
  */
-export function Modal({ title, icon, description, onClose, children }: Props) {
+export function Modal({ title, icon, description, isWide = false, onClose, children }: Props) {
   const t = useTexts();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -41,7 +44,7 @@ export function Modal({ title, icon, description, onClose, children }: Props) {
   return (
     <dialog
       ref={dialog}
-      className={styles.dialog}
+      className={classes(styles.dialog, isWide && styles.wide)}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onKeyDown={onKeyDown}

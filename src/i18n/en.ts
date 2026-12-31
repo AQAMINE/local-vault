@@ -388,13 +388,71 @@ export const en = {
     found: (amount: number, file: string) =>
       `${plural("en", amount, { one: "1 new password", other: `${amount} new passwords` })} in ${file}`,
     duplicates: (amount: number) =>
-      `${plural("en", amount, { one: "1 is", other: `${amount} are` })} already there and will be left out.`,
+      `${plural("en", amount, { one: "1 exact copy", other: `${amount} exact copies` })} inside the file will be left out.`,
     skipped: (amount: number) =>
       `${plural("en", amount, { one: "1 row has", other: `${amount} rows have` })} no password or too much text, and will be left out.`,
     action: (amount: number) => `Import ${passwords(amount)}`,
+    search: "Search in this file",
+    list: "Passwords in this file",
+    filter: "Show",
+    filters: {
+      all: "All",
+      new: "New",
+      choice: "Twice in the file",
+      different: "Duplicates",
+      same: "Identical",
+    },
+    again: "Import another file",
+    selectAll: "Select all",
+    selectNone: "Select none",
+    selected: (amount: number, total: number) => `${amount} of ${total} selected`,
+    duplicate: "Duplicate",
+    identical: "Identical",
+    compare: "Compare the versions",
+    inFile: "In the file",
+    otherInFile: "Also in the file",
+    inVault: "In your vault",
+    changedAt: (date: string) => `Changed on ${date}`,
+    explain: {
+      choice: "The file has this account more than once. Select the right password.",
+      different:
+        "Your vault has another password. Choose under the account: replace it, keep both or do not import.",
+      same: "Your vault already has the same password. Replacing it changes nothing.",
+    },
+    askTitle: "This account is already in your vault",
+    askProgress: (current: number, total: number) => `Duplicate ${current} of ${total}`,
+    askText: {
+      different: "The password in the file is different. What do you want to do?",
+      same: "The password in the file is the same. What do you want to do?",
+    },
+    answerAll: {
+      different: (amount: number) =>
+        plural("en", amount, {
+          one: "For the duplicate with another password:",
+          other: `For the ${amount} duplicates with another password:`,
+        }),
+      same: (amount: number) =>
+        plural("en", amount, {
+          one: "For the identical one:",
+          other: `For the ${amount} identical ones:`,
+        }),
+    },
+    replace: "Replace",
+    replaceHint: "The old password stays under Old passwords.",
+    keepBoth: "Keep both",
+    keepBothHint: "The one from the file is added as a second entry.",
+    skip: "Do not import",
+    skipHint: "Your vault stays as it is.",
+    sameForAll: (amount: number) =>
+      `Do the same for the ${plural("en", amount, { one: "other duplicate", other: `${amount} other duplicates` })}`,
+    back: "Back to the list",
+    noRoom: (limit: number) => `A vault can hold ${limit} passwords. Select fewer.`,
     doneTitle: "Passwords imported",
     done: (amount: number) =>
       `${plural("en", amount, { one: "1 password was", other: `${amount} passwords were` })} added. Press Save to put them in your vault file.`,
+    nothing: "Nothing was imported. Your vault did not change.",
+    replaced: (amount: number) =>
+      `${plural("en", amount, { one: "1 password was", other: `${amount} passwords were` })} replaced. Press Save to keep the change. The old ones are under Old passwords.`,
     deleteTitle: (file: string) => `After saving, delete ${file}`,
     deleteText:
       "Anyone who opens that file can read all your passwords. Delete it, empty the trash of your computer, and remove it from any cloud folder.",
