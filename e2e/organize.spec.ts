@@ -246,6 +246,7 @@ test("notes and tags are saved, found by tag and never shown by themselves", asy
   await openTab(page, "Notes");
   await click(page, "Add note");
   await fill(page, { Title: "Home Wi-Fi", "Secret text": "router-code\nline 2" });
+  await click(page, "Gold");
   await click(page, "Add tag Family");
   await page.getByLabel("Add a tag").fill("internet");
   await page.keyboard.press("Enter");
@@ -269,6 +270,7 @@ test("notes and tags are saved, found by tag and never shown by themselves", asy
   await openTab(page, "Notes");
   const note = page.getByRole("listitem", { name: "Home Wi-Fi" });
   await expect(note).toContainText("Family");
+  await expect(note).toHaveCSS("--note-color", "#c9a24a");
   expect(await page.content()).not.toContain("router-code");
   await click(page, "Show text");
   await expect(note).toContainText("router-code");

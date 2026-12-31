@@ -77,6 +77,7 @@ That file is not encrypted: save the vault, then delete the file and empty the t
   show it. Search looks at the title and the tags, not at the secret text.
 - **Tags**, such as Work, Family or Bank, sort passwords, cards and notes. An entry can have up to 10. The
   buttons above a list show only the entries with one tag.
+- A note can have a **color**. By default it has none.
 
 ### Keyboard shortcuts
 

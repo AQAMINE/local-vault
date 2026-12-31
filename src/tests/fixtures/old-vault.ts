@@ -95,3 +95,26 @@ export const OLD_VAULT_4_FILE = JSON.stringify({
   },
   ciphertext: "vw0J3dnGBAmGgmir4xdWJuMIgAyeKolaP4jrxGXxyJu+GsKPuVV8PWD7DbYEMK7Q499rQ99LHhqx4BfhkNP8H242O0jWDmIpTW9wNxRF/U65AIw0yF20artYxTaU2MJ7No11zZZ6B0UAe6KO+jdSpID86YaNKPD5z2pxf4ElgCxfkF6SgsDfBXnzV6TboGssGqJjtF6IqWS/R6PyH0hwXMqPjvphN8kRvKxTp/7x8xaQ0lkRql9TUBdtHh83DSPbMOh++a4U9rJjjS9tdfNti9xmDNI1gBcRK+9KN+EhNX/ea6KWuAZlaD5gX5/OPqlmwqpkg6gTZ07zLwG7S+LH+Hc9tpDpuV2STLI8AvTYlsUXoNAwBZnCFDLyuDaLOjXQId4IqK9XRoDFuba0pXtlxrRa5hsfXLQtCif8OybiZ3xWx5/4qqxwUymTQ9b6wqgMIBTrA1BKPVBMjVu5zsd4A9+hxA+yMfo2PoJ+fQsTbL6eLhBxOnPO+vzAQCHKAKcQZTBAX8sEHs0XKBNU7udjR8isPHP6f74Xfrkg/sIqkOQQlVhr1d+n7pQ8J+OCacygzBq6ATKQlxQ5eFHbJt5na9ASVTCIbFWfWd2/pZuNR0Q0eSbEwKwK/cCYcuAL3FaKZhIwk5rNJqsrElkYa+fehZe4LdjYkua4wx4wTQusqAsXN1GQ9jAdMKi9wsiFMawcptPTl4gJ6mlmj8n8ZMeGjrhKykQNkXsq79leSCyMVGRKVjaR3wnhKoGsJzzGrhB5s/PzEXCcoglVYShBuZ87cF7kuBUMOPj+S/VcrnJha+Mr5E0xxFtPzoH22stgFJSzZfkPKJqORIFz70u5qIpx5DEKDXayIh57ajAtJnNOT62nKUE3uiwxYgHCqc2pOuTuxh/AZUHRnAndUA3SHxAReqhCmCQEjwWtXSJB4ykmH0tCk8M3"
 });
+
+/** The same for content version 5: one blue card, one note, and one note in the trash. */
+export const OLD_VAULT_5_PASSWORD = "amber falcon folds maps";
+
+export const OLD_VAULT_5_FILE = JSON.stringify({
+  format: "MYVAULT",
+  version: 1,
+  kdf: {
+    algorithm: "Argon2id",
+    salt: "a6oTw1KU/CWbmiWwZoFshw==",
+    parameters: {
+      memoryCost: 65536,
+      timeCost: 3,
+      parallelism: 1
+    }
+  },
+  encryption: {
+    algorithm: "AES-256-GCM",
+    nonce: "f1Q9uh4pZiaoRg9j",
+    tagLength: 128
+  },
+  ciphertext: "bRRIZOjUZ66nHlaXBR2RcXzIFGm0YIb01iDS4UBpsg0A/H+IzG3QoeGNP1wF95txdBvlTfmkzNKYdEtVmO3WA3h0q90CRQ4xZ+E97ZLaGgNAJcY7t2u1k0DNldznc6w+UoIfVfy7VJ+rp/s6bld6DjTq8RkE5GC39KHr3Uey1is72ddY4TIkNjeRsG8Lyre7GJvvhbROysHaR0Kxw5l6X8WsjhJ6nwbppBGVzWxtU8PF5BPE24gMwhIVGMv06AUzBcHG1sW8mKHv1RLN6Xuom+OVqzYd4ojED/VgkRXPOxJmw//rWMc7aEPWbgu1FNkuzoNINXj4nMh/2B4gM50VXwrMI3EElgdfq5JZlDuk4cuwXQSYIRvGNY/b4rXhvX4JBC7JtrP1s6lQUQgxmDPXKZClejt+qqzFT2kpvok2/Y6kswebbwKABd/45D+uCFHVEciy5iE7VtbvA9X9WR3saCxLhHVbd5hSWKfwP/Gw+YU6fwjb/usuSL2urURag0JdfkZ1QVftMMbxzeiH/TaDTBbkeyczFYs/4HhkewiwSo0mf/h8x2sB9pQm6VkXcP+UjwXt1JvUgFUCxA8VuXFkiBsej9nylEcUkbf1Q9HpsqzSgj/J/eAmyZJxHAIVVH5UjsJbv0P9Jm1zExjBWAFMjcz0DRSfhFl7rNGfz/il/HqkPIieXcg+XVh5D+Op6NmGD9bZjl5rA28oei7/aAa5rP9iZBmQCLWuqo6EDgqJLi7znzYL8FGRWKhXUuhUsZY9D91voguJ5puzoGmytev0ittzMnaHdOzMkueqCQoCDigeemhSLrU2rGJxqrymA9aaW9J+DusOO4waq5aq5dSOiudHs4ofXjTZEJKux1CYV/ivZr0KUb7l8Kd3DyA0n+a47+3OTRGfL62nMOCURs4cq9GuA6UeQNDWitfNRapQ5L8T+xXaT01B5HodBRrbAR5OIxPc5mspY8siytwGFQ7wlRzsc9uc4ORDmQm1jYPGQiZlNVA3OO8T9ebjEMkG69da2e5PsbrqEzIEsI1sKjnKsbqJwOAFjgIZMqLtQzNMfidkdUyQbwZWXSkNp//L37bcveKjBjgK5qQ6"
+});

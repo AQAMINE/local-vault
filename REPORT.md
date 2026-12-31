@@ -107,6 +107,9 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
   right, and the camera stops when the window closes. Not tested with a real camera.
 - The content of the vault is now at version 5. Files of versions 1 to 4 still open. After a save, an older copy
   of the application refuses the file. 300 unit tests and 30 browser tests pass on Linux.
+- Notes (2026-12-31): a note can have a color too. The content of the vault is now at version 6. Files of versions 1 to 5
+  still open, also those saved by the version with card colors. That version refuses a file saved by this one.
+  302 unit tests and 30 browser tests pass on Linux.
 
 ## Second security review (2026-12-29)
 

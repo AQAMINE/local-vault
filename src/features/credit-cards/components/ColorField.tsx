@@ -20,34 +20,38 @@ const COLORS = {
 const NAMES = Object.keys(COLORS) as (keyof typeof COLORS)[];
 
 interface Props {
-  /** "" for a drawing instead of a color. */
+  label: string;
+  /** The button for no color. */
+  noneLabel: string;
+  /** "" for no color. */
   color: string;
   onChange: (color: string) => void;
-  onScan: () => void;
+  /** Adds a button that takes the color with the camera. */
+  onScan?: () => void;
 }
 
 /** Ready colors, and the color window of the browser for any other one. */
-export function ColorField({ color, onChange, onScan }: Props) {
+export function ColorField({ label, noneLabel, color, onChange, onScan }: Props) {
   const t = useTexts();
   const isOther = color !== "" && !NAMES.some((name) => COLORS[name] === color);
   return (
-    <div role="group" aria-label={t.cards.color}>
-      <p className={styles.label}>{t.cards.color}</p>
+    <div role="group" aria-label={label}>
+      <p className={styles.label}>{label}</p>
       <div className={styles.options}>
         <button
           type="button"
           aria-pressed={color === ""}
-          className={classes(styles.drawing, color === "" && styles.active)}
+          className={classes(styles.none, color === "" && styles.active)}
           onClick={() => onChange("")}
         >
-          {t.cards.drawing}
+          {noneLabel}
         </button>
         {NAMES.map((name) => (
           <button
             key={name}
             type="button"
-            title={t.cards.colors[name]}
-            aria-label={t.cards.colors[name]}
+            title={t.colors[name]}
+            aria-label={t.colors[name]}
             aria-pressed={color === COLORS[name]}
             className={classes(styles.swatch, color === COLORS[name] && styles.active)}
             onClick={() => onChange(COLORS[name])}
@@ -63,11 +67,13 @@ export function ColorField({ color, onChange, onScan }: Props) {
             value={isOther ? color : "#4b7bec"}
             onChange={(event) => onChange(event.currentTarget.value.toLowerCase())}
           />
-          {t.cards.otherColor}
+          {t.colors.other}
         </label>
-        <Button icon="camera" onClick={onScan}>
-          {t.cards.scanColor}
-        </Button>
+        {onScan && (
+          <Button icon="camera" onClick={onScan}>
+            {t.cards.scanColor}
+          </Button>
+        )}
       </div>
     </div>
   );

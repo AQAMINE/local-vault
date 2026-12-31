@@ -31,16 +31,14 @@ test.use({
   launchOptions: {
     args: [
       "--use-fake-device-for-media-stream",
+      // The browser of the tests has no window to ask for the camera, so it answers yes by itself.
+      "--use-fake-ui-for-media-stream",
       `--use-file-for-fake-video-capture=${writeFilm()}`,
     ],
   },
 });
 
-test("takes the color of a card with the camera, and keeps only the color", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["camera"]);
+test("takes the color of a card with the camera, and keeps only the color", async ({ page }) => {
   await page.addInitScript(() => {
     const devices = navigator.mediaDevices;
     const open = devices.getUserMedia.bind(devices);

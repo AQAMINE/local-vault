@@ -1,6 +1,6 @@
 import { VaultError } from "./vault.types";
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 /** The function at key N turns a version N payload into version N + 1. */
 export type Migrations = Readonly<Record<number, (payload: object) => object>>;
@@ -52,6 +52,9 @@ const MIGRATIONS: Migrations = {
   // Version 5 added the color of a card.
   4: (payload) =>
     changeList(changeList(payload, "creditCards", addColor), "deletedCards", inTrash(addColor)),
+  // Version 6 added the color of a note.
+  5: (payload) =>
+    changeList(changeList(payload, "secureNotes", addColor), "deletedNotes", inTrash(addColor)),
 };
 
 /** Upgrades an older payload one version at a time. Validate the result afterwards. */

@@ -11,7 +11,7 @@ const onEditingChange = vi.fn();
 beforeEach(() => vi.clearAllMocks());
 
 const SECRET = "WPA: router-code\n  second line ";
-const wifi = addNote({ title: " Home Wi-Fi ", content: SECRET, tags: ["Family"] })(
+const wifi = addNote({ title: " Home Wi-Fi ", content: SECRET, color: "", tags: ["Family"] })(
   createEmptyPayload(),
 );
 
@@ -67,7 +67,7 @@ test("adds a note with tags, and asks for the missing fields", () => {
 });
 
 test("edits, filters by tag and moves to the trash", () => {
-  render(<Harness initial={addNote({ title: "Other", content: "x", tags: [] })(wifi)} />);
+  render(<Harness initial={addNote({ title: "Other", content: "x", color: "", tags: [] })(wifi)} />);
   click("Family");
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
   click("Edit");
@@ -89,6 +89,21 @@ test("the search never looks at the secret text", () => {
 
 test("editing keeps the id and the creation date", () => {
   const [before] = wifi.secureNotes;
-  const [after] = editNote(before!.id, { title: "New", content: "y", tags: [] })(wifi).secureNotes;
+  const [after] = editNote(before!.id, { title: "New", content: "y", color: "", tags: [] })(wifi).secureNotes;
   expect(after).toMatchObject({ id: before!.id, createdAt: before!.createdAt, title: "New" });
+});
+
+test("changes the color of a note, and removes it, without a camera button", () => {
+  render(<Harness />);
+  const color = () => screen.getByRole("listitem").style.getPropertyValue("--note-color");
+  expect(color()).toBe("");
+  click("Edit");
+  expect(screen.queryByRole("button", { name: /camera/ })).toBeNull();
+  click("Gold");
+  click("Apply changes");
+  expect(color()).toBe("#c9a24a");
+  click("Edit");
+  click("No color");
+  click("Apply changes");
+  expect(color()).toBe("");
 });

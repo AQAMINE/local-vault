@@ -15,9 +15,10 @@ export function validateNoteInput({ title, content }: NoteInput): NoteInputError
 }
 
 /** The secret text is kept exactly as typed, including spaces. */
-const clean = ({ title, content, tags }: NoteInput): NoteInput => ({
+const clean = ({ title, content, color, tags }: NoteInput): NoteInput => ({
   title: title.trim(),
   content,
+  color,
   tags,
 });
 

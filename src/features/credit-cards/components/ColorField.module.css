@@ -10,7 +10,7 @@
   gap: 8px;
 }
 
-.drawing,
+.none,
 .other,
 .swatch {
   display: inline-flex;
@@ -24,7 +24,7 @@
   cursor: pointer;
 }
 
-.drawing {
+.none {
   padding: 0 16px;
 }
 
@@ -61,7 +61,7 @@
   border: 0;
 }
 
-.drawing:hover,
+.none:hover,
 .other:hover,
 .swatch:hover {
   border-color: var(--line-strong);
@@ -73,7 +73,7 @@
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-.drawing.active,
+.none.active,
 .other.active {
   color: var(--accent);
 }

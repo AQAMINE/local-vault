@@ -212,7 +212,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":6,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":7,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });

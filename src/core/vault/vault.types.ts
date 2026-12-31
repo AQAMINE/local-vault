@@ -42,6 +42,8 @@ export interface SecureNoteRecord {
   readonly id: string;
   readonly title: string;
   readonly content: string;
+  /** Such as "#1f56c5", or "" for none. */
+  readonly color: string;
   readonly tags: readonly string[];
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -55,7 +57,7 @@ export interface Deleted<T> {
 
 /** The decrypted content of a vault. */
 export interface VaultPayload {
-  readonly schemaVersion: 5;
+  readonly schemaVersion: 6;
   readonly passwords: readonly PasswordRecord[];
   readonly creditCards: readonly CreditCardRecord[];
   readonly secureNotes: readonly SecureNoteRecord[];

@@ -110,7 +110,13 @@ export function CardForm({ record, knownTags, onSubmit, onCancel }: Props) {
             error={errors.expiryYear}
           />
         </div>
-        <ColorField color={color} onChange={setColor} onScan={() => setIsScanning(true)} />
+        <ColorField
+          label={t.cards.color}
+          noneLabel={t.cards.drawing}
+          color={color}
+          onChange={setColor}
+          onScan={() => setIsScanning(true)}
+        />
         <TextAreaField
           name="notes"
           label={t.common.notes}
