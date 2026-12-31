@@ -35,3 +35,17 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+@media (max-width: 720px) {
+  .oneLine {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .oneLine > .option {
+    flex: none;
+  }
+}

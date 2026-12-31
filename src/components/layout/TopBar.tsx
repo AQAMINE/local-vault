@@ -8,7 +8,7 @@ import styles from "./TopBar.module.css";
 
 export type Page = "passwords" | "cards" | "notes" | "health" | "trash";
 
-interface Tab {
+export interface Tab {
   page: Page;
   label: string;
   icon: IconName;

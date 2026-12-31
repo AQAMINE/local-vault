@@ -8,6 +8,7 @@ export const fr: Texts = {
   locale: "fr-FR",
 
   common: {
+    open: (name: string) => `Ouvrir ${name}`,
     cancel: "Annuler",
     close: "Fermer",
     dismiss: "Fermer le message",
@@ -30,6 +31,7 @@ export const fr: Texts = {
   },
 
   nav: {
+    menu: "Menu",
     vault: "Coffre",
     passwords: "Mots de passe",
     cards: "Cartes",
@@ -44,7 +46,7 @@ export const fr: Texts = {
 
   start: {
     title: "Vos mots de passe et vos cartes, dans un fichier à vous.",
-    text: "Le fichier est chiffré sur cet ordinateur avec votre mot de passe principal. Rien n’est envoyé nulle part.",
+    text: "Le fichier est chiffré sur cet appareil avec votre mot de passe principal. Rien n’est envoyé nulle part.",
     locked: "Verrouillé",
     lockedWithDraft:
       "Verrouillé. Vos modifications non enregistrées sont gardées, chiffrées, jusqu’à la fermeture de cette page.",
@@ -216,7 +218,7 @@ export const fr: Texts = {
     auto: "Auto",
     light: "Clair",
     dark: "Sombre",
-    autoHint: "Auto est sombre de 19 h à 7 h, selon l’horloge de votre ordinateur.",
+    autoHint: "Auto est sombre de 19 h à 7 h, selon l’horloge de votre appareil.",
     lockDelay: "Verrouiller après une inactivité de",
     minutes: (amount) => `${amount} min`,
     clearDelay: "Effacer les secrets copiés après",
@@ -375,7 +377,7 @@ export const fr: Texts = {
 
   health: {
     title: "Sécurité des mots de passe",
-    text: "Changez d’abord le mot de passe sur le site, puis ici. Tout est vérifié sur cet ordinateur.",
+    text: "Changez d’abord le mot de passe sur le site, puis ici. Tout est vérifié sur cet appareil.",
     checking: "Vérification de vos mots de passe…",
     filter: "Filtrer",
     weak: "Faible",
@@ -420,7 +422,7 @@ export const fr: Texts = {
 
   import: {
     title: "Importer des mots de passe",
-    text: "Depuis un fichier CSV créé par Chrome, Edge, Firefox ou Safari. Il est lu uniquement sur cet ordinateur.",
+    text: "Depuis un fichier CSV créé par Chrome, Edge, Firefox ou Safari. Il est lu uniquement sur cet appareil.",
     steps: [
       "Dans Chrome, ouvrez le menu, puis Mots de passe et saisie automatique, Gestionnaire de mots de passe de Google.",
       "Ouvrez-y les paramètres, puis téléchargez le fichier d’exportation des mots de passe.",

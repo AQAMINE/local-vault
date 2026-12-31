@@ -62,3 +62,13 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 720px) {
+  .section {
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+}

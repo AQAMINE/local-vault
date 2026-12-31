@@ -180,9 +180,12 @@ test("cancelling keeps the old password and the vault open", async () => {
 test("the automatic lock during a change keeps the old password", async () => {
   const manager = await openOldVault();
   manager.update(mail);
-  const changing = manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT);
+  // Expect the error before the lock: the change can stop while the lock is still running.
+  const cancelled = expect(
+    manager.changeMasterPassword(OLD_VAULT_PASSWORD, NEXT),
+  ).rejects.toMatchObject({ code: "CANCELLED" });
   await manager.lockKeepingDraft();
-  await expect(changing).rejects.toMatchObject({ code: "CANCELLED" });
+  await cancelled;
   await manager.unlock(OLD_VAULT_PASSWORD);
   expect(manager.getSnapshot().payload?.passwords).toHaveLength(2);
 });

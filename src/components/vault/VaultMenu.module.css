@@ -1,0 +1,18 @@
+.menu {
+  display: grid;
+  margin-top: 8px;
+}
+
+.menu > button {
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.menu > button + button {
+  border-top: 1px solid var(--line);
+}

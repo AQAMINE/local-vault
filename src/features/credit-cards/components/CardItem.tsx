@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "../../../components/common/Button";
+import { CoverButton } from "../../../components/common/CoverButton";
 import type { CreditCardRecord } from "../../../core/vault/vault.types";
 import { useTexts } from "../../../i18n/LanguageProvider";
 import { TagList } from "../../tags/components/TagList";
@@ -16,32 +17,48 @@ import { BankCard } from "./BankCard";
 import { CARD_ART_COUNT } from "./CardArt";
 import styles from "./CardSection.module.css";
 
-interface Props {
+export interface CardItemProps {
   record: CreditCardRecord;
   onCopy: (text: string, label: string) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-export function CardItem({ record, onCopy, onEdit, onDelete }: Props) {
+interface Opener {
+  /** On a phone, a tap opens a window that has the buttons. */
+  onOpen: (() => void) | null;
+}
+
+export function CardItem({ record, onCopy, onEdit, onDelete, onOpen }: CardItemProps & Opener) {
   const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);
   const [isCodeVisible, setIsCodeVisible] = useState(false);
 
+  const name = t.cards.named(record.holderName, lastFour(record.cardNumber));
+  const card = (
+    <BankCard
+      number={isVisible ? formatCardNumber(record.cardNumber) : maskCardNumber(record.cardNumber)}
+      holderName={record.holderName}
+      expiry={formatExpiry(record)}
+      brand={cardBrand(record.cardNumber) ?? t.cards.otherBrand}
+      art={cardArt(record.id, CARD_ART_COUNT)}
+      color={record.color}
+      isExpired={isExpired(record)}
+    />
+  );
+
+  if (onOpen) {
+    return (
+      <li className={styles.item} aria-label={name}>
+        {card}
+        <CoverButton label={t.common.open(name)} onClick={onOpen} />
+      </li>
+    );
+  }
+
   return (
-    <li
-      className={styles.item}
-      aria-label={t.cards.named(record.holderName, lastFour(record.cardNumber))}
-    >
-      <BankCard
-        number={isVisible ? formatCardNumber(record.cardNumber) : maskCardNumber(record.cardNumber)}
-        holderName={record.holderName}
-        expiry={formatExpiry(record)}
-        brand={cardBrand(record.cardNumber) ?? t.cards.otherBrand}
-        art={cardArt(record.id, CARD_ART_COUNT)}
-        color={record.color}
-        isExpired={isExpired(record)}
-      />
+    <li className={styles.item} aria-label={name}>
+      {card}
       <div className={styles.actions}>
         <IconButton
           icon={isVisible ? "eye-off" : "eye"}

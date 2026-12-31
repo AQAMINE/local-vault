@@ -1,0 +1,51 @@
+.details {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding-block: 8px;
+  padding-inline: 14px 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+
+.row + .row {
+  margin-top: -6px;
+}
+
+.text {
+  flex: 1;
+}
+
+.label {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.value {
+  max-height: 40dvh;
+  overflow-y: auto;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.free,
+.free bdi {
+  unicode-bidi: plaintext;
+  white-space: pre-wrap;
+}
+
+.free bdi {
+  display: block;
+}
+
+.value a {
+  color: var(--lavender);
+}

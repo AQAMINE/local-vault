@@ -69,6 +69,18 @@ test("creating a vault warns, checks the password and never keeps it", async ({ 
   await expectLocked(page);
 });
 
+test("the icons for the tab and the phone screen exist", async ({ page, request }) => {
+  await page.goto("/");
+  for (const [rel, type] of [
+    ["icon", "image/svg+xml"],
+    ["apple-touch-icon", "image/png"],
+  ]) {
+    const href = await page.locator(`link[rel="${rel}"]`).getAttribute("href");
+    const response = await request.get(href!);
+    expect(response.headers()["content-type"]).toBe(type);
+  }
+});
+
 test("nothing is cut off on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await createVault(page);

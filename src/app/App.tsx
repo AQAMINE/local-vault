@@ -3,13 +3,15 @@ import { flushSync } from "react-dom";
 import { focusPageSearch } from "../components/common/SearchField";
 import { Toast, useToast } from "../components/common/Toast";
 import { useConfirm } from "../components/common/useConfirm";
-import { type Page, TopBar } from "../components/layout/TopBar";
+import { PhoneDock, PhoneHeader } from "../components/layout/PhoneBars";
+import { type Page, type Tab, TopBar } from "../components/layout/TopBar";
 import { ChangePasswordDialog } from "../components/vault/ChangePasswordDialog";
 import { CreateVaultDialog } from "../components/vault/CreateVaultDialog";
 import { SettingsDialog } from "../components/vault/SettingsDialog";
 import { StartScreen } from "../components/vault/StartScreen";
 import { UnlockDialog } from "../components/vault/UnlockDialog";
-import { VaultToolbar } from "../components/vault/VaultToolbar";
+import { VaultMenu } from "../components/vault/VaultMenu";
+import { VaultNotices, VaultToolbar } from "../components/vault/VaultToolbar";
 import { CardSection } from "../features/credit-cards/components/CardSection";
 import { PasswordSection } from "../features/passwords/components/PasswordSection";
 import { HealthSection } from "../features/health/components/HealthSection";
@@ -18,6 +20,7 @@ import { NoteSection } from "../features/notes/components/NoteSection";
 import { listVaultTags } from "../features/tags/tags";
 import { LanguageProvider, useTexts } from "../i18n/LanguageProvider";
 import { useInactivityLock } from "../hooks/useInactivityLock";
+import { useIsPhone } from "../hooks/useIsPhone";
 import { useSecretClipboard } from "../hooks/useSecretClipboard";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { useTheme } from "../hooks/useTheme";
@@ -37,11 +40,12 @@ function VaultApp() {
   const t = useTexts();
   const { vault, manager } = useVault();
   const theme = useTheme();
+  const isPhone = useIsPhone();
   const { message, notify, dismiss } = useToast();
   const [confirm, confirmDialog, cancelConfirm] = useConfirm();
   const [page, setPage] = useState<Page>("passwords");
   const [dialog, setDialog] = useState<
-    "create" | "unlock" | "change-password" | "settings" | null
+    "create" | "unlock" | "change-password" | "settings" | "menu" | null
   >(null);
   const [lockNotice, setLockNotice] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -66,9 +70,7 @@ function VaultApp() {
       cancelConfirm();
       await manager.lockKeepingDraft();
       dismiss();
-      const reason = isEditing
-        ? t.messages.inactiveForm
-        : t.messages.inactive;
+      const reason = isEditing ? t.messages.inactiveForm : t.messages.inactive;
       if (manager.getSnapshot().status === "locked") {
         setLockNotice(reason);
         setDialog("unlock");
@@ -160,46 +162,58 @@ function VaultApp() {
     onEditingChange: setIsEditing,
   };
 
+  const tabs: readonly Tab[] = payload
+    ? [
+        {
+          page: "passwords",
+          label: t.nav.passwords,
+          icon: "key-round",
+          count: payload.passwords.length,
+        },
+        {
+          page: "cards",
+          label: t.nav.cards,
+          icon: "credit-card",
+          count: payload.creditCards.length,
+        },
+        {
+          page: "notes",
+          label: t.nav.notes,
+          icon: "notebook-text",
+          count: payload.secureNotes.length,
+        },
+        { page: "health", label: t.nav.health, icon: "heart-pulse" },
+        { page: "trash", label: t.nav.trash, icon: "trash-2" },
+      ]
+    : [];
+
   return (
     <div className={styles.page}>
-      <TopBar
-        tabs={
-          payload
-            ? [
-                {
-                  page: "passwords",
-                  label: t.nav.passwords,
-                  icon: "key-round",
-                  count: payload.passwords.length,
-                },
-                {
-                  page: "cards",
-                  label: t.nav.cards,
-                  icon: "credit-card",
-                  count: payload.creditCards.length,
-                },
-                {
-                  page: "notes",
-                  label: t.nav.notes,
-                  icon: "notebook-text",
-                  count: payload.secureNotes.length,
-                },
-                { page: "health", label: t.nav.health, icon: "heart-pulse" },
-                { page: "trash", label: t.nav.trash, icon: "trash-2" },
-              ]
-            : []
-        }
-        page={page}
-        onPage={setPage}
-        theme={theme}
-        onSettings={() => setDialog("settings")}
-        onLock={isUnlocked ? actions.lock : null}
-      />
+      {payload && isPhone ? (
+        <PhoneHeader
+          vault={vault}
+          onLock={() => void actions.lock()}
+          onMenu={() => setDialog("menu")}
+        />
+      ) : (
+        <TopBar
+          tabs={tabs}
+          page={page}
+          onPage={setPage}
+          theme={theme}
+          onSettings={() => setDialog("settings")}
+          onLock={isUnlocked ? actions.lock : null}
+        />
+      )}
 
       <main className={styles.content}>
         {payload ? (
           <>
-            <VaultToolbar vault={vault} actions={actions} />
+            {isPhone ? (
+              <VaultNotices vault={vault} actions={actions} />
+            ) : (
+              <VaultToolbar vault={vault} actions={actions} />
+            )}
             {page === "passwords" && <PasswordSection records={payload.passwords} {...section} />}
             {page === "cards" && <CardSection records={payload.creditCards} {...section} />}
             {page === "notes" && <NoteSection records={payload.secureNotes} {...section} />}
@@ -221,6 +235,17 @@ function VaultApp() {
         )}
       </main>
 
+      {payload && isPhone && (
+        <PhoneDock
+          vault={vault}
+          actions={actions}
+          tabs={tabs}
+          page={page}
+          onPage={setPage}
+          hasAddButton={Boolean(tabs.find((tab) => tab.page === page)?.count)}
+        />
+      )}
+
       {dialog === "create" && (
         <CreateVaultDialog isBusy={vault.isBusy} onCreate={create} onClose={closePasswordDialog} />
       )}
@@ -239,6 +264,14 @@ function VaultApp() {
           isBusy={vault.isBusy}
           onChange={changePassword}
           onClose={closePasswordDialog}
+        />
+      )}
+      {dialog === "menu" && (
+        <VaultMenu
+          vault={vault}
+          actions={actions}
+          onSettings={() => setDialog("settings")}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog === "settings" && (
