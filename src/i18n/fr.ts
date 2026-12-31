@@ -301,6 +301,16 @@ export const fr: Texts = {
     monthHint: "MM",
     year: "Année d’expiration",
     yearHint: "AAAA",
+    color: "Couleur de la carte",
+    drawing: "Dessin",
+    scanColor: "Couleur avec la caméra",
+    scanText:
+      "Placez la carte dans le cadre. Seule sa couleur est gardée : aucune image n’est enregistrée ni envoyée.",
+    scanFound: "Voici la couleur de la carte.",
+    scanWaiting: "En attente de la caméra…",
+    scanUse: "Utiliser cette couleur",
+    scanFailed:
+      "La caméra n’est pas utilisable. Autorisez-la pour ce site dans le navigateur, ou choisissez une couleur à la main.",
     showNumber: "Afficher le numéro",
     hideNumber: "Masquer le numéro",
     copyNumber: "Copier le numéro",
@@ -308,6 +318,21 @@ export const fr: Texts = {
     otherBrand: "Carte",
     named: (holder, digits) => `${holder}, se termine par ${digits}`,
     ending: (brand, digits) => `${brand} se terminant par ${digits}`,
+  },
+
+  colors: {
+    black: "Noir",
+    silver: "Argent",
+    white: "Blanc",
+    navy: "Bleu marine",
+    blue: "Bleu",
+    green: "Vert",
+    red: "Rouge",
+    orange: "Orange",
+    gold: "Doré",
+    purple: "Violet",
+    pink: "Rose",
+    other: "Autre couleur",
   },
 
   notes: {
@@ -326,6 +351,8 @@ export const fr: Texts = {
     titleHint: "Par exemple, Wi-Fi de la maison",
     warning: "N’écrivez jamais ici le code de sécurité (CVV) ni le code secret d’une carte.",
     content: "Texte secret",
+    color: "Couleur de la note",
+    noColor: "Sans couleur",
     showContent: "Afficher le texte",
     hideContent: "Masquer le texte",
     copyContent: "Copier le texte",

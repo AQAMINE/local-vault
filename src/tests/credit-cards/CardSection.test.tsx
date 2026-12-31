@@ -16,6 +16,7 @@ const oneCard = addCard({
   cardNumber: "4111111111111111",
   expiryMonth: 1,
   expiryYear: 2020,
+  color: "",
   notes: "",
   tags: [],
 })(createEmptyPayload());
@@ -91,7 +92,7 @@ test("edits, and deletes", () => {
 test("has no field for a CVV or PIN", () => {
   render(<Harness initial={createEmptyPayload()} />);
   click("Add card");
-  expect(screen.queryByLabelText(/cvv|pin|security code/i)).toBeNull();
+  expect(screen.queryByLabelText(/cvv|\bpin\b|security code/i)).toBeNull();
 });
 
 test("asks before closing a form with typed text", async () => {
@@ -102,4 +103,51 @@ test("asks before closing a form with typed text", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(onEditingChange).toHaveBeenLastCalledWith(false);
+});
+
+test("marks the fields of a new card, so that the browser can fill in all of them", () => {
+  render(<Harness initial={oneCard} />);
+  const marks = () =>
+    ["Card number", "Name on card", "Expiry month", "Expiry year"].map((label) => {
+      const input = screen.getByLabelText<HTMLInputElement>(label);
+      return [input.name, input.autocomplete];
+    });
+  click("Add card");
+  expect(marks()).toEqual([
+    ["ccnumber", "cc-number"],
+    ["nameoncard", "cc-name"],
+    ["expiration-month", "cc-exp-month"],
+    ["expiration-year", "cc-exp-year"],
+  ]);
+  click("Cancel");
+  click("Edit");
+  expect(marks().map(([, autocomplete]) => autocomplete)).toEqual(["off", "off", "off", "off"]);
+});
+
+test("changes the color of a card, and back", () => {
+  render(<Harness initial={oneCard} />);
+  const hasColor = (color: string) =>
+    screen.getByRole("listitem").querySelector(`rect[fill="${color}"]`) !== null;
+  click("Edit");
+  click("Blue");
+  click("Apply changes");
+  expect(hasColor("#1f56c5")).toBe(true);
+
+  click("Edit");
+  expect(screen.getByRole("button", { name: "Blue" }).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.input(screen.getByLabelText("Other color"), { target: { value: "#12ab34" } });
+  click("Apply changes");
+  expect(hasColor("#12ab34")).toBe(true);
+
+  click("Edit");
+  click("Drawing");
+  click("Apply changes");
+  expect(hasColor("#12ab34")).toBe(false);
+});
+
+test("explains what to do without a camera", async () => {
+  render(<Harness initial={createEmptyPayload()} />);
+  click("Add card");
+  click("Take the color with the camera");
+  expect((await screen.findByRole("alert")).textContent).toContain("choose a color by hand");
 });

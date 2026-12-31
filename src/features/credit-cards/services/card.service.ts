@@ -31,8 +31,7 @@ export const lastFour = (cardNumber: string) => cardNumber.slice(-4);
 /** The mask has a fixed length, so it shows only the last four digits. */
 export const maskCardNumber = (cardNumber: string) => `•••• •••• •••• ${lastFour(cardNumber)}`;
 
-export const formatCardNumber = (cardNumber: string) =>
-  cardNumber.replace(/\d{4}(?=\d)/g, "$& ");
+export const formatCardNumber = (cardNumber: string) => cardNumber.replace(/\d{4}(?=\d)/g, "$& ");
 
 /** The network, from the first digits of the number, or null for another one. */
 export function cardBrand(cardNumber: string): string | null {
@@ -46,6 +45,14 @@ export function cardBrand(cardNumber: string): string | null {
 /** Always gives the same card the same drawing, without storing anything. */
 export function cardArt(id: string, count: number): number {
   return Number.parseInt(id.slice(0, 8), 16) % count;
+}
+
+/** Tells whether dark text is easier to read than white text on this color. */
+export function isLightColor(color: string): boolean {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) =>
+    Number.parseInt(color.slice(start, start + 2), 16),
+  );
+  return 0.299 * red + 0.587 * green + 0.114 * blue > 150;
 }
 
 export const formatExpiry = ({

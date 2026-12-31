@@ -5,7 +5,7 @@ import type { FieldError } from "../../i18n/en";
 export type CardInput = Readonly<
   Record<"holderName" | "cardNumber" | "expiryMonth" | "expiryYear" | "notes", string>
 > &
-  Pick<CreditCardRecord, "tags">;
+  Pick<CreditCardRecord, "color" | "tags">;
 
 export type CardInputErrors = Partial<Record<keyof CardInput, FieldError>>;
 

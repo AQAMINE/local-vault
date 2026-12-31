@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { IconButton } from "../../../components/common/Button";
+import { classes } from "../../../components/common/classes";
 import { Icon } from "../../../components/common/Icon";
 import type { SecureNoteRecord } from "../../../core/vault/vault.types";
 import { useTexts } from "../../../i18n/LanguageProvider";
@@ -17,7 +18,11 @@ export function NoteItem({ record, onCopy, onEdit, onDelete }: Props) {
   const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);
   return (
-    <li className={styles.item} aria-label={record.title}>
+    <li
+      className={classes(styles.item, record.color !== "" && styles.colored)}
+      style={record.color === "" ? undefined : ({ "--note-color": record.color } as CSSProperties)}
+      aria-label={record.title}
+    >
       <div className={styles.top}>
         <span className={styles.badge}>
           <Icon name="notebook-text" size={20} />

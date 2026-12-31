@@ -1,6 +1,7 @@
 import { classes } from "../../../components/common/classes";
 import { Icon } from "../../../components/common/Icon";
 import { useTexts } from "../../../i18n/LanguageProvider";
+import { isLightColor } from "../services/card.service";
 import styles from "./BankCard.module.css";
 import { CardArt } from "./CardArt";
 
@@ -9,17 +10,26 @@ interface Props {
   holderName: string;
   expiry: string;
   brand: string;
-  /** Which drawing to use as the background. */
+  /** Which drawing to use as the background, if there is no color. */
   art: number;
+  color?: string;
   isExpired?: boolean;
 }
 
 /** Looks like a real payment card, in the real proportions. */
-export function BankCard({ number, holderName, expiry, brand, art, isExpired = false }: Props) {
+export function BankCard(props: Props) {
+  const { number, holderName, expiry, brand, art, color = "", isExpired = false } = props;
   const t = useTexts();
   return (
-    <div dir="ltr" className={classes(styles.card, isExpired && styles.expired)}>
-      <CardArt variant={art} />
+    <div
+      dir="ltr"
+      className={classes(
+        styles.card,
+        isExpired && styles.expired,
+        color !== "" && isLightColor(color) && styles.light,
+      )}
+    >
+      <CardArt variant={art} color={color} />
       <div className={styles.top}>
         <span className={styles.brand}>{brand}</span>
         <Icon name="nfc" size={24} />

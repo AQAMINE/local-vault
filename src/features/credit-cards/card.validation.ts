@@ -32,14 +32,23 @@ function parseYear(text: string): number | null {
   return year >= 2000 && year <= 2100 ? year : null;
 }
 
+/** A browser that fills in a card can put the whole date, such as 05/30, in the month field. */
+function splitExpiry(input: CardInput): readonly [month: string, year: string] {
+  const whole = /^\s*(\d{1,2})\s*[/-]\s*(\d{2}|\d{4})\s*$/.exec(input.expiryMonth);
+  return whole?.[1] && whole[2] && input.expiryYear.trim() === ""
+    ? [whole[1], whole[2]]
+    : [input.expiryMonth, input.expiryYear];
+}
+
 /** Returns the checked values, or the errors to show. */
 export function parseCardInput(
   input: CardInput,
 ): { details: CardDetails } | { errors: CardInputErrors } {
   const holderName = input.holderName.trim();
   const cardNumber = parseCardNumber(input.cardNumber);
-  const expiryMonth = parseMonth(input.expiryMonth);
-  const expiryYear = parseYear(input.expiryYear);
+  const [monthText, yearText] = splitExpiry(input);
+  const expiryMonth = parseMonth(monthText);
+  const expiryYear = parseYear(yearText);
 
   const errors: CardInputErrors = {};
   if (holderName === "") errors.holderName = "holderMissing";
@@ -63,6 +72,7 @@ export function parseCardInput(
       cardNumber,
       expiryMonth,
       expiryYear,
+      color: input.color,
       notes: input.notes,
       tags: input.tags,
     },

@@ -33,6 +33,17 @@
   box-shadow: var(--shadow);
 }
 
+/* Only a part of the color, so the text stays easy to read in both themes. */
+.colored {
+  --ink-muted: color-mix(in srgb, var(--ink) 85%, var(--surface));
+  border-color: color-mix(in srgb, var(--note-color) 55%, var(--line-strong));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--note-color) 34%, var(--surface)),
+    color-mix(in srgb, var(--note-color) 16%, var(--surface))
+  );
+}
+
 .top {
   display: flex;
   align-items: center;

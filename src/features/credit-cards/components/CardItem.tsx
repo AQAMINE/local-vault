@@ -38,6 +38,7 @@ export function CardItem({ record, onCopy, onEdit, onDelete }: Props) {
         expiry={formatExpiry(record)}
         brand={cardBrand(record.cardNumber) ?? t.cards.otherBrand}
         art={cardArt(record.id, CARD_ART_COUNT)}
+        color={record.color}
         isExpired={isExpired(record)}
       />
       <div className={styles.actions}>

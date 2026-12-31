@@ -89,7 +89,24 @@ const DRAWINGS: readonly ((id: string) => ReactNode)[] = [
   ),
 ];
 
-export function CardArt({ variant }: { variant: number }) {
+/** A plain card in the chosen color, with soft waves so that it does not look flat. */
+const plainDrawing = (id: string, color: string) => (
+  <>
+    <defs>
+      <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
+        <stop offset="1" stopColor="#000000" stopOpacity="0.2" />
+      </linearGradient>
+    </defs>
+    <rect width="340" height="214" fill={color} />
+    <path d="M150 0C130 70 230 110 210 214H340V0Z" fill="#ffffff" opacity="0.08" />
+    <path d="M230 0C210 80 310 120 280 214H340V0Z" fill="#000000" opacity="0.08" />
+    <rect width="340" height="214" fill={`url(#${id}-shade)`} />
+  </>
+);
+
+/** Draws the color, or one of the drawings if there is none. */
+export function CardArt({ variant, color }: { variant: number; color: string }) {
   const id = useId();
   return (
     <svg
@@ -98,7 +115,7 @@ export function CardArt({ variant }: { variant: number }) {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      {DRAWINGS[variant % CARD_ART_COUNT]?.(id)}
+      {color ? plainDrawing(id, color) : DRAWINGS[variant % CARD_ART_COUNT]?.(id)}
     </svg>
   );
 }

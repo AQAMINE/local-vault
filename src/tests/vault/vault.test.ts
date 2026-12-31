@@ -33,6 +33,7 @@ const sampleCard = (): CreditCardRecord => ({
   cardNumber: "4111111111111111",
   expiryMonth: 12,
   expiryYear: 2030,
+  color: "",
   notes: "",
   tags: [],
   createdAt: NOW,
@@ -211,7 +212,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":5,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":7,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });
@@ -262,6 +263,7 @@ describe("schema and migration", () => {
     ["huge notes", withPassword({ notes: "x".repeat(20_001) })],
     ["a bad date", withPassword({ createdAt: "yesterday" })],
     ["a CVV", withCard({ cvv: "123" })],
+    ["a color that is not a color", withCard({ color: "url(x)" })],
     ["month 13", withCard({ expiryMonth: 13 })],
     ["a card number with letters", withCard({ cardNumber: "4111x11111111111" })],
     ["duplicate ids", { ...createEmptyPayload(), passwords: Array(2).fill(samplePassword()) }],
@@ -285,14 +287,15 @@ describe("schema and migration", () => {
   });
 });
 
-test("upgrades the real content of versions 1, 2 and 3", () => {
+test("upgrades the real content of versions 1 to 4", () => {
   const { tags: _tags, ...three } = { ...samplePassword(), history: [] };
   const { icon, passwordChangedAt: _changed, history: _history, ...one } = three;
-  const { tags: _cardTags, ...card } = sampleCard();
+  const { color: _color, ...four } = sampleCard();
+  const { tags: _cardTags, ...card } = four;
   const expected = {
     ...createEmptyPayload(),
     passwords: [{ ...three, icon, passwordChangedAt: one.updatedAt, tags: [] }],
-    creditCards: [{ ...card, tags: [] }],
+    creditCards: [{ ...card, tags: [], color: "" }],
   };
 
   const upgrade = (payload: object) => validatePayload(migratePayload(payload));
@@ -310,7 +313,16 @@ test("upgrades the real content of versions 1, 2 and 3", () => {
       deletedCards: [{ deletedAt: NOW, record: { ...card, id: crypto.randomUUID() } }],
       lastBackupAt: NOW,
     }),
-  ).toMatchObject({ ...expected, deletedCards: [{ record: { tags: [] } }], lastBackupAt: NOW });
+  ).toMatchObject({ ...expected, deletedCards: [{ record: { tags: [], color: "" } }], lastBackupAt: NOW });
+  const deleted = { deletedAt: NOW, record: { ...four, id: crypto.randomUUID() } };
+  expect(
+    upgrade({
+      ...createEmptyPayload(),
+      schemaVersion: 4,
+      creditCards: [four],
+      deletedCards: [deleted],
+    }),
+  ).toMatchObject({ creditCards: [{ color: "" }], deletedCards: [{ record: { color: "" } }] });
 });
 
 test("refuses a change that would make the vault too large to encrypt", async () => {
