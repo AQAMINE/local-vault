@@ -59,7 +59,7 @@ test("takes the color of a card with the camera, and keeps only the color", asyn
   await fill(page, {
     "Card number": "4111 1111 1111 1111",
     "Name on card": "Amina",
-    "Expiry month": "05/31",
+    "Expiration date": "05/31",
   });
 
   await click(page, "Take the color with the camera");

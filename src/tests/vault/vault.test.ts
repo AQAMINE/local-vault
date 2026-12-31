@@ -33,6 +33,7 @@ const sampleCard = (): CreditCardRecord => ({
   cardNumber: "4111111111111111",
   expiryMonth: 12,
   expiryYear: 2030,
+  securityCode: "",
   color: "",
   notes: "",
   tags: [],
@@ -212,7 +213,7 @@ describe("bad files", () => {
     for (const [content, code] of [
       ["not json", "INVALID_PAYLOAD"],
       ['{"schemaVersion":1,"passwords":[{}],"creditCards":[]}', "INVALID_PAYLOAD"],
-      ['{"schemaVersion":7,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
+      ['{"schemaVersion":8,"passwords":[],"creditCards":[]}', "UNSUPPORTED_SCHEMA"],
     ] as const) {
       const envelope = await encryptPayload(key, new TextEncoder().encode(content));
       await expect(openVault(serializeEnvelope(envelope))).rejects.toMatchObject({ code });
@@ -262,7 +263,8 @@ describe("schema and migration", () => {
     ["a missing icon", withPassword({ icon: undefined })],
     ["huge notes", withPassword({ notes: "x".repeat(20_001) })],
     ["a bad date", withPassword({ createdAt: "yesterday" })],
-    ["a CVV", withCard({ cvv: "123" })],
+    ["a PIN", withCard({ pin: "1234" })],
+    ["a wrong security code", withCard({ securityCode: "12" })],
     ["a color that is not a color", withCard({ color: "url(x)" })],
     ["month 13", withCard({ expiryMonth: 13 })],
     ["a card number with letters", withCard({ cardNumber: "4111x11111111111" })],
@@ -290,12 +292,12 @@ describe("schema and migration", () => {
 test("upgrades the real content of versions 1 to 4", () => {
   const { tags: _tags, ...three } = { ...samplePassword(), history: [] };
   const { icon, passwordChangedAt: _changed, history: _history, ...one } = three;
-  const { color: _color, ...four } = sampleCard();
+  const { color: _color, securityCode: _code, ...four } = sampleCard();
   const { tags: _cardTags, ...card } = four;
   const expected = {
     ...createEmptyPayload(),
     passwords: [{ ...three, icon, passwordChangedAt: one.updatedAt, tags: [] }],
-    creditCards: [{ ...card, tags: [], color: "" }],
+    creditCards: [{ ...card, tags: [], color: "", securityCode: "" }],
   };
 
   const upgrade = (payload: object) => validatePayload(migratePayload(payload));

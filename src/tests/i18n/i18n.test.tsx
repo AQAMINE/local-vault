@@ -33,7 +33,7 @@ describe.each(["fr", "ar"] as const)("%s", (language) => {
 test("Arabic texts are in Arabic, with the right plurals", () => {
   const latin = flatten(TEXTS.ar).filter(
     ([path, text]) =>
-      !/^\.(locale|cards\.(month|year)Hint)/.test(path) && !/[\u0600-\u06ff]/.test(text),
+      !/^\.(locale|cards\.expiryHint)/.test(path) && !/[\u0600-\u06ff]/.test(text),
   );
   expect(latin).toEqual([]);
   expect([1, 2, 3, 11].map(TEXTS.ar.trash.text).join(" ")).toMatch(

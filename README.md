@@ -68,6 +68,9 @@ That file is not encrypted: save the vault, then delete the file and empty the t
 - **Scan with the browser:** on an iPhone, tap the card number and choose Safari's own card scan. The form
   marks the number, the name and the expiry date for it. Check what it filled in: it can miss a name or a date
   that is hard to read on the card.
+- **Expiration date:** one field. `05/31`, `05/2031` and `0531` all work.
+- **Security code (CVV):** optional. It stays hidden on the card until you show it, and it is encrypted with the
+  rest. With it, somebody who opens your vault has all they need to pay online. Never store the PIN.
 - **Color:** a card gets a drawing by default. You can choose a color instead, or take it from the real card
   with the camera. Only the color is kept, never a picture.
 

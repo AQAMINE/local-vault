@@ -26,6 +26,7 @@ const details = (change: Partial<CardDetails> = {}): CardDetails => ({
   cardNumber: VISA,
   expiryMonth: 12,
   expiryYear: 2030,
+  securityCode: "",
   color: "",
   notes: "",
   tags: [],
@@ -35,8 +36,8 @@ const details = (change: Partial<CardDetails> = {}): CardDetails => ({
 const input = (change: Partial<CardInput> = {}): CardInput => ({
   holderName: " Amina Test ",
   cardNumber: "4111 1111-1111 1111",
-  expiryMonth: "12",
-  expiryYear: "2030",
+  expiry: "12/2030",
+  securityCode: "",
   color: "",
   notes: "",
   tags: [],
@@ -132,14 +133,17 @@ describe("card color", () => {
 describe("form values", () => {
   test("cleans valid values", () => {
     expect(parseCardInput(input())).toEqual({ details: details() });
-    expect(parseCardInput(input({ expiryMonth: "1", expiryYear: "31" }))).toEqual({
-      details: details({ expiryMonth: 1, expiryYear: 2031 }),
+  });
+
+  test.each(["05/31", "05/2031", " 5 / 31 ", "05-31", "0531", "052031"])("accepts %s", (expiry) => {
+    expect(parseCardInput(input({ expiry }))).toEqual({
+      details: details({ expiryMonth: 5, expiryYear: 2031 }),
     });
   });
 
-  test.each(["05/31", "05/2031", " 5 / 31 "])("accepts the whole date %s in the month", (text) => {
-    expect(parseCardInput(input({ expiryMonth: text, expiryYear: "" }))).toEqual({
-      details: details({ expiryMonth: 5, expiryYear: 2031 }),
+  test.each(["", "123", " 1234 "])("accepts the security code %j", (securityCode) => {
+    expect(parseCardInput(input({ securityCode }))).toEqual({
+      details: details({ securityCode: securityCode.trim() }),
     });
   });
 
@@ -147,14 +151,19 @@ describe("form values", () => {
     ["holderName", "  "],
     ["holderName", "x".repeat(2_001)],
     ["cardNumber", "1234"],
-    ["expiryMonth", "0"],
-    ["expiryMonth", "13"],
-    ["expiryMonth", ""],
-    ["expiryMonth", "1.5"],
-    ["expiryYear", "1999"],
-    ["expiryYear", "2101"],
-    ["expiryYear", "203"],
-    ["expiryYear", ""],
+    ["expiry", ""],
+    ["expiry", "5"],
+    ["expiry", "00/31"],
+    ["expiry", "13/31"],
+    ["expiry", "1331"],
+    ["expiry", "5/1999"],
+    ["expiry", "5/2101"],
+    ["expiry", "05/203"],
+    ["expiry", "531"],
+    ["expiry", "1.5/31"],
+    ["securityCode", "12"],
+    ["securityCode", "12345"],
+    ["securityCode", "12a"],
     ["notes", "x".repeat(20_001)],
   ])("rejects a wrong %s", (field, value) => {
     const result = parseCardInput(input({ [field]: value }));
@@ -171,7 +180,7 @@ describe("form values", () => {
 test("searches the name, notes and last four digits, but not the full number", () => {
   const { creditCards } = [
     details({ holderName: "Zineb", notes: "Work card" }),
-    details({ holderName: "Karim", cardNumber: AMEX }),
+    details({ holderName: "Karim", cardNumber: AMEX, securityCode: "9876" }),
   ].reduce((payload, card) => addCard(card)(payload), createEmptyPayload());
   const names = (query: string) => findCards(creditCards, query).map((card) => card.holderName);
 
@@ -180,4 +189,5 @@ test("searches the name, notes and last four digits, but not the full number", (
   expect(names("work")).toEqual(["Zineb"]);
   expect(names("0005")).toEqual(["Karim"]);
   expect(names("378282")).toEqual([]);
+  expect(names("987")).toEqual([]);
 });

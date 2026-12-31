@@ -1,14 +1,13 @@
-import { useState } from "react";
+import { type FocusEvent, useState } from "react";
 import { FormDialog } from "../../../components/common/FormDialog";
-import formStyles from "../../../components/common/Form.module.css";
 import { TextAreaField, TextField } from "../../../components/common/TextField";
 import type { CreditCardRecord } from "../../../core/vault/vault.types";
 import { useTexts } from "../../../i18n/LanguageProvider";
 import { TagsField, TYPED_TAG } from "../../tags/components/TagsField";
 import { addTags } from "../../tags/tags";
 import type { CardDetails, CardInputErrors } from "../card.types";
-import { parseCardInput } from "../card.validation";
-import { formatCardNumber } from "../services/card.service";
+import { parseCardInput, parseExpiry } from "../card.validation";
+import { formatCardNumber, formatExpiry } from "../services/card.service";
 import { CardColorScanner } from "./CardColorScanner";
 import { ColorField } from "./ColorField";
 
@@ -19,8 +18,7 @@ import { ColorField } from "./ColorField";
 const NAMES = {
   number: "ccnumber",
   holder: "nameoncard",
-  month: "expiration-month",
-  year: "expiration-year",
+  expiry: "expirationdate",
 };
 
 interface Props {
@@ -46,8 +44,8 @@ export function CardForm({ record, knownTags, onSubmit, onCancel }: Props) {
     const result = parseCardInput({
       holderName: read(NAMES.holder),
       cardNumber: read(NAMES.number),
-      expiryMonth: read(NAMES.month),
-      expiryYear: read(NAMES.year),
+      expiry: read(NAMES.expiry),
+      securityCode: read("securityCode"),
       color,
       notes: read("notes"),
       tags: addTags(tags, read(TYPED_TAG), knownTags),
@@ -57,6 +55,14 @@ export function CardForm({ record, knownTags, onSubmit, onCancel }: Props) {
     } else {
       setErrors({});
       onSubmit(result.details);
+    }
+  }
+
+  /** Shows how a date without a slash was understood. */
+  function showExpiry({ target }: FocusEvent<HTMLInputElement>) {
+    const expiry = parseExpiry(target.value);
+    if (expiry) {
+      target.value = formatExpiry({ expiryMonth: expiry.month, expiryYear: expiry.year });
     }
   }
 
@@ -90,26 +96,30 @@ export function CardForm({ record, knownTags, onSubmit, onCancel }: Props) {
           defaultValue={record?.holderName}
           error={errors.holderName}
         />
-        <div className={formStyles.row}>
-          <TextField
-            name={NAMES.month}
-            autoComplete={autoComplete("cc-exp-month")}
-            label={t.cards.month}
-            inputMode="numeric"
-            placeholder={t.cards.monthHint}
-            defaultValue={record?.expiryMonth}
-            error={errors.expiryMonth}
-          />
-          <TextField
-            name={NAMES.year}
-            autoComplete={autoComplete("cc-exp-year")}
-            label={t.cards.year}
-            inputMode="numeric"
-            placeholder={t.cards.yearHint}
-            defaultValue={record?.expiryYear}
-            error={errors.expiryYear}
-          />
-        </div>
+        <TextField
+          name={NAMES.expiry}
+          autoComplete={autoComplete("cc-exp")}
+          label={t.cards.expiry}
+          isLtr
+          icon="calendar"
+          inputMode="numeric"
+          placeholder={t.cards.expiryHint}
+          defaultValue={record ? formatExpiry(record) : ""}
+          onBlur={showExpiry}
+          error={errors.expiry}
+        />
+        <TextField
+          name="securityCode"
+          // Without this, a browser can take the hidden field for a password and offer to save it.
+          autoComplete="cc-csc"
+          label={t.cards.securityCode}
+          hint={t.cards.securityCodeHint}
+          icon="lock"
+          inputMode="numeric"
+          isSecret
+          defaultValue={record?.securityCode}
+          error={errors.securityCode}
+        />
         <ColorField
           label={t.cards.color}
           noneLabel={t.cards.drawing}

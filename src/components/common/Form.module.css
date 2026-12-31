@@ -12,13 +12,6 @@
   border: 0;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 12px;
-}
-
 .field {
   display: grid;
   gap: 6px;

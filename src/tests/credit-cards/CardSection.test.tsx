@@ -16,6 +16,7 @@ const oneCard = addCard({
   cardNumber: "4111111111111111",
   expiryMonth: 1,
   expiryYear: 2020,
+  securityCode: "",
   color: "",
   notes: "",
   tags: [],
@@ -47,12 +48,13 @@ test("adds a card after fixing the errors", () => {
   click("Add card");
   expect(onEditingChange).toHaveBeenLastCalledWith(true);
   click("Add");
-  expect(screen.getAllByRole("alert")).toHaveLength(4);
+  expect(screen.getAllByRole("alert")).toHaveLength(3);
 
   type("Name on card", "Karim");
   type("Card number", "3782 822463 10005");
-  type("Expiry month", "5");
-  type("Expiry year", "2031");
+  type("Expiration date", "0531");
+  fireEvent.blur(screen.getByLabelText("Expiration date"));
+  expect(screen.getByLabelText<HTMLInputElement>("Expiration date").value).toBe("05/2031");
   click("Add");
   expect(screen.getByRole("listitem", { name: "Karim, ending in 0005" })).toBeDefined();
   expect(screen.getByText(/05\/2031/)).toBeDefined();
@@ -89,10 +91,32 @@ test("edits, and deletes", () => {
   expect(onNotify).toHaveBeenLastCalledWith("success", expect.stringContaining("trash"));
 });
 
-test("has no field for a CVV or PIN", () => {
+test("has no field for a PIN", () => {
   render(<Harness initial={createEmptyPayload()} />);
   click("Add card");
-  expect(screen.queryByLabelText(/cvv|\bpin\b|security code/i)).toBeNull();
+  expect(screen.queryByLabelText(/\bpin\b/i)).toBeNull();
+});
+
+test("the security code is optional, hidden, and copied only when asked", () => {
+  render(<Harness initial={oneCard} />);
+  expect(screen.queryByText("CVV")).toBeNull();
+  click("Edit");
+  expect(screen.getByLabelText("Security code (CVV)")).toMatchObject({
+    type: "password",
+    autocomplete: "cc-csc",
+  });
+  type("Security code (CVV)", "12");
+  click("Apply changes");
+  expect(screen.getByRole("alert").textContent).toContain("3 or 4 digits");
+  type("Security code (CVV)", "739");
+  click("Apply changes");
+  expect(document.body.innerHTML).not.toContain("739");
+  click("Show card number");
+  expect(document.body.innerHTML).not.toContain("739");
+  click("Show security code");
+  expect(screen.getByText("739")).toBeDefined();
+  click("Copy security code");
+  expect(onCopy.mock.calls).toEqual([["739", "CVV"]]);
 });
 
 test("asks before closing a form with typed text", async () => {
@@ -108,7 +132,7 @@ test("asks before closing a form with typed text", async () => {
 test("marks the fields of a new card, so that the browser can fill in all of them", () => {
   render(<Harness initial={oneCard} />);
   const marks = () =>
-    ["Card number", "Name on card", "Expiry month", "Expiry year"].map((label) => {
+    ["Card number", "Name on card", "Expiration date"].map((label) => {
       const input = screen.getByLabelText<HTMLInputElement>(label);
       return [input.name, input.autocomplete];
     });
@@ -116,12 +140,11 @@ test("marks the fields of a new card, so that the browser can fill in all of the
   expect(marks()).toEqual([
     ["ccnumber", "cc-number"],
     ["nameoncard", "cc-name"],
-    ["expiration-month", "cc-exp-month"],
-    ["expiration-year", "cc-exp-year"],
+    ["expirationdate", "cc-exp"],
   ]);
   click("Cancel");
   click("Edit");
-  expect(marks().map(([, autocomplete]) => autocomplete)).toEqual(["off", "off", "off", "off"]);
+  expect(marks().map(([, autocomplete]) => autocomplete)).toEqual(["off", "off", "off"]);
 });
 
 test("changes the color of a card, and back", () => {

@@ -26,6 +26,7 @@ interface Props {
 export function CardItem({ record, onCopy, onEdit, onDelete }: Props) {
   const t = useTexts();
   const [isVisible, setIsVisible] = useState(false);
+  const [isCodeVisible, setIsCodeVisible] = useState(false);
 
   return (
     <li
@@ -56,6 +57,22 @@ export function CardItem({ record, onCopy, onEdit, onDelete }: Props) {
         <IconButton icon="pencil" label={t.common.edit} onClick={onEdit} />
         <IconButton icon="trash-2" label={t.common.delete} tone="danger" onClick={onDelete} />
       </div>
+      {record.securityCode !== "" && (
+        <div className={styles.code}>
+          <span>{t.cards.codeShort}</span>
+          <code dir="ltr">{isCodeVisible ? record.securityCode : "•••"}</code>
+          <IconButton
+            icon={isCodeVisible ? "eye-off" : "eye"}
+            label={isCodeVisible ? t.cards.hideCode : t.cards.showCode}
+            onClick={() => setIsCodeVisible(!isCodeVisible)}
+          />
+          <IconButton
+            icon="copy"
+            label={t.cards.copyCode}
+            onClick={() => onCopy(record.securityCode, t.cards.codeShort)}
+          />
+        </div>
+      )}
       <TagList tags={record.tags} />
       {record.notes && <p className={styles.notes}>{record.notes}</p>}
     </li>
