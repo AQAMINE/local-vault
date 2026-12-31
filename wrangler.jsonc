@@ -1,0 +1,7 @@
+{
+  "name": "local-vault",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./dist" },
+  "workers_dev": true,
+  "preview_urls": false
+}

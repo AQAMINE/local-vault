@@ -1,9 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
-import { pagePolicy, SECURITY_HEADERS } from "./security-headers.ts";
+import { cloudflareHeaders, pagePolicy, SECURITY_HEADERS } from "./security-headers.ts";
 
 export default defineConfig({
-  plugins: [react(), pagePolicy()],
+  plugins: [react(), pagePolicy(), cloudflareHeaders()],
   server: { host: "127.0.0.1" },
   preview: { host: "127.0.0.1", headers: SECURITY_HEADERS },
   build: {

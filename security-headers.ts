@@ -55,3 +55,24 @@ export function pagePolicy(): Plugin {
     ],
   };
 }
+
+/** Writes dist/_headers, the file where Cloudflare reads the headers to send. */
+export function cloudflareHeaders(): Plugin {
+  const lines = [
+    "/*",
+    ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`),
+    // "no-transform" tells Cloudflare not to add its own scripts to the page.
+    "  ! Cache-Control",
+    "  Cache-Control: no-cache, no-transform",
+    "/assets/*",
+    "  ! Cache-Control",
+    "  Cache-Control: public, max-age=31536000, immutable, no-transform",
+  ];
+  return {
+    name: "cloudflare-headers",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "_headers", source: `${lines.join("\n")}\n` });
+    },
+  };
+}
