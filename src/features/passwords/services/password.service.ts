@@ -59,6 +59,20 @@ function replacePassword(record: PasswordRecord, password: string, now: string):
   };
 }
 
+/** New passwords with the id of their record. The old ones go to the history. */
+export function replacePasswords(changes: readonly (readonly [string, string])[]): Change {
+  const now = new Date().toISOString();
+  return (payload) =>
+    changes.reduce(
+      (changed, [id, password]) =>
+        changeRecord(id, (record) => ({
+          ...replacePassword(record, password, now),
+          updatedAt: now,
+        }))(changed),
+      payload,
+    );
+}
+
 /** Keeps the id, the creation date, the favorite mark and the old password. */
 export function editPassword(id: string, input: PasswordInput): Change {
   const now = new Date().toISOString();

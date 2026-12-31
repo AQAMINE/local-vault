@@ -1,0 +1,59 @@
+.card {
+  position: fixed;
+  inset: auto;
+  width: min(560px, calc(100vw - 12px));
+  max-height: 60dvh;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 14px;
+  box-shadow: var(--shadow-dialog);
+  /* The mouse goes through it, so it is never in the way to the next row. */
+  pointer-events: none;
+}
+
+.pinned {
+  pointer-events: auto;
+}
+
+.explain {
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.version {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.title {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.password {
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

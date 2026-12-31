@@ -402,8 +402,8 @@ export const fr: Texts = {
       `${plural("fr", amount, { one: `${amount} nouveau mot de passe`, other: `${amount} nouveaux mots de passe` })} dans ${file}`,
     duplicates: (amount) =>
       plural("fr", amount, {
-        one: `${amount} est déjà dans le coffre et sera ignoré.`,
-        other: `${amount} sont déjà dans le coffre et seront ignorés.`,
+        one: `${amount} copie exacte dans le fichier sera ignorée.`,
+        other: `${amount} copies exactes dans le fichier seront ignorées.`,
       }),
     skipped: (amount) =>
       plural("fr", amount, {
@@ -411,9 +411,71 @@ export const fr: Texts = {
         other: `${amount} lignes sans mot de passe ou avec trop de texte seront ignorées.`,
       }),
     action: (amount) => `Importer ${passwords(amount)}`,
+    search: "Rechercher dans ce fichier",
+    list: "Mots de passe de ce fichier",
+    filter: "Afficher",
+    filters: {
+      all: "Tous",
+      new: "Nouveaux",
+      choice: "Deux fois dans le fichier",
+      different: "Doublons",
+      same: "Identiques",
+    },
+    again: "Importer un autre fichier",
+    selectAll: "Tout sélectionner",
+    selectNone: "Tout désélectionner",
+    selected: (amount, total) =>
+      `${plural("fr", amount, { one: `${amount} sélectionné`, other: `${amount} sélectionnés` })} sur ${total}`,
+    duplicate: "Doublon",
+    identical: "Identique",
+    compare: "Comparer les versions",
+    inFile: "Dans le fichier",
+    otherInFile: "Aussi dans le fichier",
+    inVault: "Dans votre coffre",
+    changedAt: (date) => `Modifié le ${date}`,
+    explain: {
+      choice: "Ce compte est plusieurs fois dans le fichier. Cochez le bon mot de passe.",
+      different:
+        "Votre coffre a un autre mot de passe. Choisissez sous le compte : le remplacer, garder les deux ou ne pas importer.",
+      same: "Votre coffre a déjà le même mot de passe. Le remplacer ne change rien.",
+    },
+    askTitle: "Ce compte est déjà dans votre coffre",
+    askProgress: (current, total) => `Doublon ${current} sur ${total}`,
+    askText: {
+      different: "Le mot de passe du fichier est différent. Que voulez-vous faire ?",
+      same: "Le mot de passe du fichier est le même. Que voulez-vous faire ?",
+    },
+    answerAll: {
+      different: (amount) =>
+        plural("fr", amount, {
+          one: "Pour le doublon avec un autre mot de passe :",
+          other: `Pour les ${amount} doublons avec un autre mot de passe :`,
+        }),
+      same: (amount) =>
+        plural("fr", amount, {
+          one: "Pour le doublon identique :",
+          other: `Pour les ${amount} doublons identiques :`,
+        }),
+    },
+    replace: "Remplacer",
+    replaceHint: "L’ancien reste dans Anciens mots de passe.",
+    keepBoth: "Garder les deux",
+    keepBothHint: "Celui du fichier est ajouté comme deuxième entrée.",
+    skip: "Ne pas importer",
+    skipHint: "Votre coffre reste comme il est.",
+    sameForAll: (amount) =>
+      plural("fr", amount, {
+        one: "Faire pareil pour l’autre doublon",
+        other: `Faire pareil pour les ${amount} autres doublons`,
+      }),
+    back: "Retour à la liste",
+    noRoom: (limit) => `Un coffre peut contenir ${limit} mots de passe. Sélectionnez-en moins.`,
     doneTitle: "Mots de passe importés",
     done: (amount) =>
       `${plural("fr", amount, { one: `${amount} mot de passe ajouté`, other: `${amount} mots de passe ajoutés` })}. Cliquez sur Enregistrer pour tout mettre dans votre coffre.`,
+    nothing: "Rien n’a été importé. Votre coffre n’a pas changé.",
+    replaced: (amount) =>
+      `${plural("fr", amount, { one: `${amount} mot de passe remplacé`, other: `${amount} mots de passe remplacés` })}. Cliquez sur Enregistrer pour garder ce changement. Les anciens sont dans Anciens mots de passe.`,
     deleteTitle: (file) => `Après l’enregistrement, supprimez ${file}`,
     deleteText:
       "Toute personne qui ouvre ce fichier peut lire tous vos mots de passe. Supprimez-le, videz la corbeille de l’ordinateur et retirez-le de tout dossier en ligne.",

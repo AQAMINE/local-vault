@@ -88,6 +88,16 @@ real Argon2id code without the worker, because Vitest has no workers. The browse
 - GitHub Actions runs the type check, the unit and browser tests, the dependency check and the Docker image
   (Intel and ARM) after every push. The browser tests run on Linux there, not on a Mac.
 
+- Import: a list to choose from, with a search and filters, and a question for each account that the vault
+  already has, also an identical one: replace, keep both, or do not import. The answers are on the row.
+  Identical ones are left out unless you choose otherwise.
+  A password never replaces a saved one without that answer. Before, the same account with
+  another password was added a second time without a word. The CSV reader was tested with commas, quotes,
+  spaces, line breaks, accents and Arabic inside passwords and kept all of them. A file in another
+  encoding than UTF-8 is now refused, because it would change letters without a warning. The content of
+  the vault is still at version 4. 289 unit tests and 29 browser tests pass on Linux, and the import
+  also passes in Firefox and WebKit on Linux.
+
 ## Second security review (2026-12-29)
 
 We read all the code again and fixed three problems:
